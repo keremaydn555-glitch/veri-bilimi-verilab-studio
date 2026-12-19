@@ -17,6 +17,12 @@ Write-Host "[2/2] VeriLab-Studio.exe derleniyor..."
     --windowed `
     --name "VeriLab-Studio" `
     --add-data "data;data" `
+    --hidden-import "matplotlib.backends.backend_qtagg" `
+    --collect-submodules "sklearn.metrics._pairwise_distances_reduction" `
     run.py
+
+if ($LASTEXITCODE -ne 0) {
+    throw "PyInstaller basarisiz oldu (exit code: $LASTEXITCODE)."
+}
 
 Write-Host "[OK] Olusturulan dosya: $Root\dist\VeriLab-Studio.exe"
