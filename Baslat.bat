@@ -3,7 +3,12 @@ chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 
-if exist ".venv\Scripts\python.exe" goto run_app
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -c "import sys" >nul 2>&1
+    if not errorlevel 1 goto run_app
+    echo [BILGI] Mevcut .venv baska bilgisayardan tasinmis veya bozuk, yeniden olusturuluyor...
+    rmdir /s /q ".venv"
+)
 
 where py >nul 2>&1
 if %errorlevel%==0 (

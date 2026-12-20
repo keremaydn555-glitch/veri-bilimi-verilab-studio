@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
     QComboBox,
+    QDialog,
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
@@ -83,9 +84,14 @@ def _make_card(object_name: str = "card") -> tuple[QFrame, QVBoxLayout]:
     return frame, layout
 
 
-def _make_kpi(label_text: str, value_text: str = "—", note_text: str = "") -> tuple[QFrame, QLabel, QLabel]:
+def _make_kpi(
+    label_text: str,
+    value_text: str = "—",
+    note_text: str = "",
+    card_style: str = "kpiBlue",
+) -> tuple[QFrame, QLabel, QLabel]:
     frame = QFrame()
-    frame.setObjectName("kpiCard")
+    frame.setObjectName(card_style)
     layout = QVBoxLayout(frame)
     layout.setContentsMargins(16, 13, 16, 13)
     layout.setSpacing(4)
@@ -99,6 +105,29 @@ def _make_kpi(label_text: str, value_text: str = "—", note_text: str = "") -> 
     layout.addWidget(val)
     layout.addWidget(note)
     return frame, val, note
+
+
+STAT_TEST_GUIDES: dict[str, str] = {
+    "normality": (
+        "<b>Shapiro-Wilk Normallik Testi:</b> H₀: Veri normal dağılıma uyar. "
+        "p &lt; 0.05 ise normal dağılım varsayımı reddedilir ve parametrik olmayan testler (Mann-Whitney U, Spearman) tercih edilir."
+    ),
+    "two_group": (
+        "<b>İki Grup Karşılaştırması:</b> İki bağımsız kategori arasında sayısal değişken ortalaması/sıralaması farkını test eder. "
+        "Welch t-testi (varyans eşitliği gerekmez) ve Mann-Whitney U birlikte raporlanır."
+    ),
+    "anova": (
+        "<b>Tek Yönlü ANOVA:</b> 3 veya daha fazla grubun ortalamaları arasında istatistiksel olarak anlamlı fark olup olmadığını (F istatistiği) ölçer."
+    ),
+    "chi_square": (
+        "<b>Ki-Kare Bağımsızlık Testi:</b> İki kategorik değişkenin birbirinden bağımsız olup olmadığını test eder. "
+        "Cramér's V değeri ilişkinin gücünü (0 = yok, 1 = tam) gösterir."
+    ),
+    "correlation": (
+        "<b>Korelasyon Analizi:</b> Pearson doğrusal ilişkiyi, Spearman ise monoton (sıralı) ilişkiyi ölçer. "
+        "|r| &ge; 0.50 güçlü, 0.30–0.49 orta düzey ilişki olarak yorumlanır."
+    ),
+}
 
 
 def _make_table(columns: list[str] | None = None, min_height: int = 210) -> QTableWidget:
@@ -249,20 +278,29 @@ class MainWindow(QMainWindow):
         # Sidebar
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(258)
+        sidebar.setFixedWidth(266)
         s_lay = QVBoxLayout(sidebar)
-        s_lay.setContentsMargins(16, 20, 16, 16)
-        s_lay.setSpacing(10)
+        s_lay.setContentsMargins(15, 18, 15, 15)
+        s_lay.setSpacing(9)
 
+        brand_box = QFrame()
+        brand_box.setObjectName("brandBox")
+        bb_lay = QVBoxLayout(brand_box)
+        bb_lay.setContentsMargins(12, 11, 12, 11)
+        bb_lay.setSpacing(2)
         tag = QLabel("TURKCELL GELECEĞİ YAZANLAR")
         tag.setObjectName("brandTag")
         brand = QLabel("VeriLab Studio")
         brand.setObjectName("brandTitle")
-        s_lay.addWidget(tag)
-        s_lay.addWidget(brand)
+        brand_sub = QLabel("Veri Bilimi & CRISP-DM Platformu")
+        brand_sub.setObjectName("brandSub")
+        bb_lay.addWidget(tag)
+        bb_lay.addWidget(brand)
+        bb_lay.addWidget(brand_sub)
+        s_lay.addWidget(brand_box)
 
-        s_lay.addSpacing(8)
-        ds_cap = QLabel("VERİ SETİ")
+        s_lay.addSpacing(4)
+        ds_cap = QLabel("AKTİF VERİ SETİ")
         ds_cap.setObjectName("sideCaption")
         s_lay.addWidget(ds_cap)
 
@@ -273,24 +311,24 @@ class MainWindow(QMainWindow):
         self.ds_combo.currentIndexChanged.connect(self._on_dataset_combo_changed)
         s_lay.addWidget(self.ds_combo)
 
-        btn_csv = QPushButton("Kendi CSV Dosyanı Yükle...")
+        btn_csv = QPushButton("+ Kendi CSV Dosyanı Yükle...")
         btn_csv.setObjectName("sideAction")
         btn_csv.clicked.connect(self._on_load_custom_csv)
         s_lay.addWidget(btn_csv)
 
-        s_lay.addSpacing(10)
+        s_lay.addSpacing(6)
         nav_cap = QLabel("CRISP-DM İŞ AKIŞI")
         nav_cap.setObjectName("sideCaption")
         s_lay.addWidget(nav_cap)
 
         self.nav_buttons: list[QPushButton] = []
         nav_items = [
-            "1. Veri Keşfi (EDA)",
-            "2. Veri Ön İşleme",
-            "3. İstatistik && Hipotez",
-            "4. Veri Görselleştirme",
-            "5. Makine Öğrenmesi",
-            "6. Canlı Tahmin && Döngü",
+            "01  •  Veri Keşfi (EDA)",
+            "02  •  Veri Ön İşleme",
+            "03  •  İstatistik && Hipotez",
+            "04  •  Veri Görselleştirme",
+            "05  •  Makine Öğrenmesi",
+            "06  •  Canlı Tahmin && Döngü",
         ]
         for idx, text in enumerate(nav_items):
             btn = QPushButton(text)
@@ -300,14 +338,44 @@ class MainWindow(QMainWindow):
             self.nav_buttons.append(btn)
             s_lay.addWidget(btn)
 
+        s_lay.addSpacing(6)
+        prog_card = QFrame()
+        prog_card.setObjectName("sideProgressCard")
+        pc_lay = QVBoxLayout(prog_card)
+        pc_lay.setContentsMargins(11, 9, 11, 9)
+        pc_lay.setSpacing(6)
+        self.side_prog_lbl = QLabel("CRISP-DM İlerlemesi: 2 / 6")
+        self.side_prog_lbl.setObjectName("sideProgressLabel")
+        self.side_prog_bar = QProgressBar()
+        self.side_prog_bar.setObjectName("sideProgressBar")
+        self.side_prog_bar.setRange(0, 6)
+        self.side_prog_bar.setValue(2)
+        self.side_prog_bar.setTextVisible(False)
+        pc_lay.addWidget(self.side_prog_lbl)
+        pc_lay.addWidget(self.side_prog_bar)
+        s_lay.addWidget(prog_card)
+
         s_lay.addStretch(1)
 
-        self.theme_btn = QPushButton("Açık Temaya Geç")
+        self.btn_auto_pilot = QPushButton("Tek Tıkla Hızlı Analiz")
+        self.btn_auto_pilot.setObjectName("sideAutoBtn")
+        self.btn_auto_pilot.setToolTip(
+            "Ön işleme, istatistik testi ve makine öğrenmesi eğitimini tek tıkla sırayla çalıştırır."
+        )
+        self.btn_auto_pilot.clicked.connect(self._on_quick_autopilot)
+        s_lay.addWidget(self.btn_auto_pilot)
+
+        btn_guide = QPushButton("Proje && CRISP-DM Rehberi")
+        btn_guide.setObjectName("sideGoldBtn")
+        btn_guide.clicked.connect(self._on_show_project_guide)
+        s_lay.addWidget(btn_guide)
+
+        self.theme_btn = QPushButton("Yumuşak Açık Tema")
         self.theme_btn.setObjectName("sideAction")
         self.theme_btn.clicked.connect(self.toggle_theme)
         s_lay.addWidget(self.theme_btn)
 
-        footer = QLabel("Python • PySide6 • Scikit-learn\nSciPy • Pandas • Matplotlib")
+        footer = QLabel("v2.0 • Python 3.14 • PySide6 • Scikit-learn\nSciPy • Pandas • Matplotlib")
         footer.setObjectName("sideFooter")
         footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         s_lay.addWidget(footer)
@@ -330,16 +398,31 @@ class MainWindow(QMainWindow):
         root.addWidget(self.stack, 1)
 
         # Avoid QScrollArea forcing horizontal scrollbar because of table/label hints
-        self.eda_desc_body.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.eda_desc_title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.stat_result_title.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.stat_result_metrics.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.stat_result_secondary.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        self.stat_result_interp.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        for lbl in (
+            self.eda_desc_body,
+            self.eda_desc_title,
+            self.eda_goal_label,
+            self.eda_insights_label,
+            self.prep_guide_label,
+            self.stat_guide_label,
+            self.stat_result_title,
+            self.stat_result_metrics,
+            self.stat_result_secondary,
+            self.stat_result_interp,
+            self.viz_insight_label,
+            self.ml_insight_label,
+            self.pred_action_text,
+        ):
+            lbl.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.setCentralWidget(central)
         self.nav_buttons[0].setChecked(True)
 
-    def _page_header(self, title: str, subtitle: str) -> tuple[QHBoxLayout, QLabel]:
+    def _page_header(
+        self,
+        title: str,
+        subtitle: str,
+        next_page: tuple[int, str] | None = None,
+    ) -> tuple[QHBoxLayout, QLabel]:
         row = QHBoxLayout()
         col = QVBoxLayout()
         col.setSpacing(2)
@@ -355,7 +438,26 @@ class MainWindow(QMainWindow):
         badge.setObjectName("badgeAccent")
         badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         row.addWidget(badge, 0, Qt.AlignmentFlag.AlignTop)
+        if next_page is not None:
+            target_idx, next_label = next_page
+            btn_next = QPushButton(f"{next_label} →")
+            btn_next.setObjectName("nextBtn")
+            btn_next.clicked.connect(lambda checked=False, i=target_idx: self.switch_page(i))
+            row.addWidget(btn_next, 0, Qt.AlignmentFlag.AlignTop)
         return row, badge
+
+    def _on_quick_autopilot(self) -> None:
+        """One-click guided pipeline: Clean -> Stat Test -> Train ML."""
+        if self.raw_df is None:
+            return
+        self._on_apply_preprocessing()
+        self.viz_done = True
+        try:
+            self._on_run_stat_test()
+        except Exception:
+            pass
+        self.switch_page(4)
+        self._on_train_ml()
 
     def switch_page(self, idx: int) -> None:
         self.stack.setCurrentIndex(idx)
@@ -371,12 +473,71 @@ class MainWindow(QMainWindow):
         self.theme_name = theme_name
         palette = THEMES[theme_name]
         self.setStyleSheet(build_qss(theme_name))
-        self.theme_btn.setText("Açık Temaya Geç" if theme_name == "dark" else "Koyu Temaya Geç")
+        self.theme_btn.setText("Yumuşak Açık Tema" if theme_name == "dark" else "Gece Koyu Tema")
         for chart in self.all_charts:
             chart.apply_theme(palette)
 
     def toggle_theme(self) -> None:
         self.apply_theme("light" if self.theme_name == "dark" else "dark")
+
+    def _on_show_project_guide(self) -> None:
+        dlg = QDialog(self)
+        dlg.setWindowTitle("VeriLab Studio — Proje & CRISP-DM Rehberi")
+        dlg.resize(740, 580)
+        lay = QVBoxLayout(dlg)
+        lay.setContentsMargins(20, 18, 20, 18)
+        lay.setSpacing(12)
+
+        hdr = QLabel("Turkcell Geleceği Yazanlar — VeriLab Studio Rehberi")
+        hdr.setObjectName("pageTitle")
+        hdr.setStyleSheet("font-size: 20px;")
+        sub = QLabel(
+            "Uçtan uca veri bilimi proje döngüsünü (CRISP-DM) tek bir etkileşimli masaüstü uygulamasında "
+            "uygulamalı olarak göstermek için tasarlanmıştır."
+        )
+        sub.setObjectName("muted")
+        sub.setWordWrap(True)
+        lay.addWidget(hdr)
+        lay.addWidget(sub)
+
+        body = QTextEdit()
+        body.setReadOnly(True)
+        body.setHtml(
+            """
+            <h3 style='margin-top:4px;'>1. CRISP-DM 6 Aşamalı İş Akışı</h3>
+            <ul>
+              <li><b>Aşama 1 — İşi Anlama (Business Understanding):</b> Her veri seti için sektör, iş problemi ve başarı kriteri tanımlanır.</li>
+              <li><b>Aşama 2 — Veriyi Anlama (EDA):</b> Veri kalitesi skoru, sütun profili, gizli boşluklar, otomatik korelasyon ve hedef dağılımı çıkarılır.</li>
+              <li><b>Aşama 3 — Veriyi Hazırlama:</b> Metin görünümlü sayılar (örn. TotalCharges) dönüştürülür; tekrarlanan satırlar, eksik değerler ve IQR aykırı değerleri temizlenir.</li>
+              <li><b>Aşama 4 — İstatistik & Görselleştirme:</b> Shapiro-Wilk, Welch t-testi, Mann-Whitney U, ANOVA, Ki-Kare ve Korelasyon testleri ile hipotezler doğrulanır.</li>
+              <li><b>Aşama 5 — Modelleme & Değerlendirme:</b> Otomatik <code>Pipeline + ColumnTransformer</code> ile 5-Fold Çapraz Doğrulama (CV) destekli Sınıflandırma, Regresyon ve K-Means + PCA modelleri karşılaştırılır.</li>
+              <li><b>Aşama 6 — Kullanıma Alma (Deployment):</b> En iyi model <code>.joblib</code> olarak kaydedilip yüklenebilir, canlı tekil tahmin ile iş aksiyonu önerisi alınır ve gömülü grafikli HTML5 rapor dışa aktarılır.</li>
+            </ul>
+            <h3>2. Turkcell Geleceği Yazanlar Müfredat Eşleşmesi</h3>
+            <ul>
+              <li><b>Veri Okuryazarlığı & Python (101–401):</b> Modüler mimari (<code>src/</code>), dataclass, <code>QThread</code> asenkron eğitim.</li>
+              <li><b>Veri Manipülasyonu & Ön İşleme:</b> Pandas 3.x, NumPy, tip dönüşümü, gizli boşluk tespiti, IQR baskılama/çıkarma.</li>
+              <li><b>Veri Bilimi için İstatistik (101–201):</b> Betimsel istatistikler (çarpıklık, basıklık) ve 5 farklı SciPy hipotez testi.</li>
+              <li><b>Makine Öğrenmesi (101–501):</b> Sınıflandırma (Accuracy/F1/ROC-AUC), Regresyon (MAE/RMSE/R²), Kümeleme (Silhouette/Davies-Bouldin/PCA).</li>
+            </ul>
+            <h3>3. Entegre Açık Kaynak Veri Setleri</h3>
+            <ul>
+              <li><b>Telco Customer Churn (7.043 × 21):</b> Sınıflandırma — Telekom müşteri kaybı tahmini.</li>
+              <li><b>California Housing (20.640 × 10):</b> Regresyon — Bölgesel konut fiyat değerlemesi.</li>
+              <li><b>Mall Customers (200 × 5):</b> Kümeleme — Denetimsiz müşteri segmentasyonu.</li>
+            </ul>
+            """
+        )
+        lay.addWidget(body, 1)
+
+        btn_close = QPushButton("Kapat")
+        btn_close.setObjectName("primaryBtn")
+        btn_close.clicked.connect(dlg.accept)
+        btn_row = QHBoxLayout()
+        btn_row.addStretch(1)
+        btn_row.addWidget(btn_close)
+        lay.addLayout(btn_row)
+        dlg.exec()
 
     # ---------------- Page 1: EDA ----------------
 
@@ -384,40 +545,69 @@ class MainWindow(QMainWindow):
         page = QWidget()
         lay = QVBoxLayout(page)
         lay.setContentsMargins(24, 22, 24, 24)
-        lay.setSpacing(16)
+        lay.setSpacing(15)
 
         hdr, self.eda_badge = self._page_header(
             "Veri Keşfi ve Profilleme (EDA)",
-            "Veri setinin boyutu, sütun tipleri, eksik değerleri ve CRISP-DM iş problemi bağlamı.",
+            "Veri setinin boyutu, veri kalitesi skoru, otomatik içgörüler ve CRISP-DM iş problemi bağlamı.",
+            next_page=(1, "Sonraki: Ön İşleme"),
         )
         lay.addLayout(hdr)
 
         banner, b_lay = _make_card("bannerCard")
+        b_top = QHBoxLayout()
         self.eda_desc_title = QLabel("")
         self.eda_desc_title.setObjectName("sectionTitle")
+        self.eda_domain_badge = QLabel("")
+        self.eda_domain_badge.setObjectName("badgeGold")
+        self.eda_quality_badge = QLabel("Veri Kalitesi: —")
+        self.eda_quality_badge.setObjectName("badgeSuccess")
+        b_top.addWidget(self.eda_desc_title, 1)
+        b_top.addWidget(self.eda_domain_badge)
+        b_top.addWidget(self.eda_quality_badge)
+        b_lay.addLayout(b_top)
+
         self.eda_desc_body = QLabel("")
         self.eda_desc_body.setObjectName("muted")
         self.eda_desc_body.setWordWrap(True)
-        b_lay.addWidget(self.eda_desc_title)
         b_lay.addWidget(self.eda_desc_body)
+
+        self.eda_goal_label = QLabel("")
+        self.eda_goal_label.setWordWrap(True)
+        self.eda_goal_label.setStyleSheet("font-size: 12.5px;")
+        b_lay.addWidget(self.eda_goal_label)
+
+        self.eda_tags_row = QHBoxLayout()
+        self.eda_tags_row.setSpacing(6)
+        b_lay.addLayout(self.eda_tags_row)
         lay.addWidget(banner)
 
         kpi_grid = QGridLayout()
         kpi_grid.setSpacing(12)
-        c1, self.kpi_rows, self.kpi_rows_note = _make_kpi("Satır Sayısı")
-        c2, self.kpi_cols, self.kpi_cols_note = _make_kpi("Sütun Sayısı")
-        c3, self.kpi_miss, self.kpi_miss_note = _make_kpi("Eksik Hücre")
-        c4, self.kpi_dup, self.kpi_dup_note = _make_kpi("Tekrarlanan Satır")
-        c5, self.kpi_mem, self.kpi_mem_note = _make_kpi("Bellek Kullanımı")
+        c1, self.kpi_rows, self.kpi_rows_note = _make_kpi("Satır Sayısı", card_style="kpiBlue")
+        c2, self.kpi_cols, self.kpi_cols_note = _make_kpi("Sütun Sayısı", card_style="kpiGold")
+        c3, self.kpi_miss, self.kpi_miss_note = _make_kpi("Eksik Hücre", card_style="kpiAmber")
+        c4, self.kpi_dup, self.kpi_dup_note = _make_kpi("Tekrarlanan Satır", card_style="kpiPurple")
+        c5, self.kpi_mem, self.kpi_mem_note = _make_kpi("Bellek Kullanımı", card_style="kpiEmerald")
         for i, card in enumerate((c1, c2, c3, c4, c5)):
             kpi_grid.addWidget(card, 0, i)
         lay.addLayout(kpi_grid)
+
+        insight_card, ins_lay = _make_card("insightCard")
+        ins_title = QLabel("Otomatik Veri İçgörüleri ve Önerilen CRISP-DM Akışı")
+        ins_title.setObjectName("sectionTitle")
+        self.eda_insights_label = QLabel("")
+        self.eda_insights_label.setWordWrap(True)
+        self.eda_insights_label.setStyleSheet("line-height: 145%; font-size: 12.5px;")
+        ins_lay.addWidget(ins_title)
+        ins_lay.addWidget(self.eda_insights_label)
+        lay.addWidget(insight_card)
 
         prof_card, p_lay = _make_card()
         pt = QLabel("Sütun Profili Özeti")
         pt.setObjectName("sectionTitle")
         p_lay.addWidget(pt)
-        self.eda_profile_table = _make_table(min_height=230)
+        self.eda_profile_table = _make_table(min_height=220)
         p_lay.addWidget(self.eda_profile_table)
         lay.addWidget(prof_card)
 
@@ -425,7 +615,7 @@ class MainWindow(QMainWindow):
         pvt = QLabel("Veri Önizleme (İlk 30 Kayıt)")
         pvt.setObjectName("sectionTitle")
         pv_lay.addWidget(pvt)
-        self.eda_preview_table = _make_table(min_height=240)
+        self.eda_preview_table = _make_table(min_height=230)
         pv_lay.addWidget(self.eda_preview_table)
         lay.addWidget(prev_card)
         return page
@@ -441,6 +631,7 @@ class MainWindow(QMainWindow):
         hdr, self.prep_badge = self._page_header(
             "Veri Ön İşleme Laboratuvarı",
             "Metin olarak saklanan sayıları dönüştürün, eksik ve aykırı değerleri temizleyin, tekrarları kaldırın.",
+            next_page=(2, "Sonraki: İstatistik"),
         )
         lay.addLayout(hdr)
 
@@ -510,13 +701,27 @@ class MainWindow(QMainWindow):
 
         cmp_grid = QGridLayout()
         cmp_grid.setSpacing(12)
-        p1, self.prep_rows_before, _ = _make_kpi("Önce: Satır")
-        p2, self.prep_rows_after, _ = _make_kpi("Sonra: Satır")
-        p3, self.prep_miss_before, _ = _make_kpi("Önce: Eksik Hücre")
-        p4, self.prep_miss_after, _ = _make_kpi("Sonra: Eksik Hücre")
+        p1, self.prep_rows_before, self.prep_rows_before_note = _make_kpi("Önce: Satır", note_text="Ham veri seti", card_style="kpiBlue")
+        p2, self.prep_rows_after, self.prep_rows_after_note = _make_kpi("Sonra: Satır", note_text="Aktif çalışma verisi", card_style="kpiPurple")
+        p3, self.prep_miss_before, self.prep_miss_before_note = _make_kpi("Önce: Eksik Hücre", note_text="NaN + gizli boşluk", card_style="kpiAmber")
+        p4, self.prep_miss_after, self.prep_miss_after_note = _make_kpi("Sonra: Eksik Hücre", note_text="Temizlik sonrası", card_style="kpiEmerald")
         for i, card in enumerate((p1, p2, p3, p4)):
             cmp_grid.addWidget(card, 0, i)
         lay.addLayout(cmp_grid)
+
+        guide_card, g_lay = _make_card("insightCard")
+        gt = QLabel("Ön İşleme Yöntem Rehberi")
+        gt.setObjectName("sectionTitle")
+        self.prep_guide_label = QLabel(
+            "<b>Medyan / Mod:</b> Aykırı değerlere karşı dayanıklıdır, çarpık dağılımlarda ortalamadan daha güvenlidir.  •  "
+            "<b>IQR Baskılama (Clip):</b> Uç değerleri silmeden Q1 − 1.5·IQR ve Q3 + 1.5·IQR sınırına çeker.  •  "
+            "<b>StandardScaler:</b> Özellikleri ortalama 0, standart sapma 1 ölçeğine getirir (Logistic Regression ve K-Means için kritiktir)."
+        )
+        self.prep_guide_label.setWordWrap(True)
+        self.prep_guide_label.setStyleSheet("line-height: 140%; font-size: 12.5px;")
+        g_lay.addWidget(gt)
+        g_lay.addWidget(self.prep_guide_label)
+        lay.addWidget(guide_card)
 
         log_card, l_lay = _make_card()
         lt = QLabel("İşlem Günlüğü")
@@ -541,6 +746,7 @@ class MainWindow(QMainWindow):
         hdr, self.stat_badge = self._page_header(
             "İstatistik ve Hipotez Testleri",
             "Betimsel istatistikler, normallik, Welch t-testi, Mann-Whitney U, ANOVA, Ki-Kare ve korelasyon.",
+            next_page=(3, "Sonraki: Görselleştirme"),
         )
         lay.addLayout(hdr)
 
@@ -585,6 +791,13 @@ class MainWindow(QMainWindow):
         btn_run_stat.clicked.connect(self._on_run_stat_test)
         t_lay.addWidget(btn_run_stat)
 
+        guide_box, sg_lay = _make_card("insightCard")
+        self.stat_guide_label = QLabel(STAT_TEST_GUIDES["normality"])
+        self.stat_guide_label.setWordWrap(True)
+        self.stat_guide_label.setStyleSheet("font-size: 12px; line-height: 138%;")
+        sg_lay.addWidget(self.stat_guide_label)
+        t_lay.addWidget(guide_box)
+
         res_box, r_lay = _make_card("bannerCard")
         self.stat_result_title = QLabel("Henüz test çalıştırılmadı")
         self.stat_result_title.setObjectName("sectionTitle")
@@ -627,6 +840,7 @@ class MainWindow(QMainWindow):
         hdr, self.viz_badge = self._page_header(
             "Veri Görselleştirme Stüdyosu",
             "Histogram, kutu grafiği, saçılım, kategori çubuk grafiği ve korelasyon ısı haritası üretin.",
+            next_page=(4, "Sonraki: Makine Öğrenmesi"),
         )
         lay.addLayout(hdr)
 
@@ -668,11 +882,18 @@ class MainWindow(QMainWindow):
         lay.addWidget(ctrl_card)
 
         ch_card, ch_lay = _make_card()
-        self.viz_chart = MplChartWidget(width=9.0, height=5.0)
-        self.viz_chart.setMinimumHeight(490)
+        self.viz_chart = MplChartWidget(width=9.0, height=4.8)
+        self.viz_chart.setMinimumHeight(455)
         self.all_charts.append(self.viz_chart)
         ch_lay.addWidget(self.viz_chart)
         lay.addWidget(ch_card, 1)
+
+        viz_ins_card, vi_lay = _make_card("insightCard")
+        self.viz_insight_label = QLabel("Grafik yorumu ve temel dağılım özeti burada gösterilir.")
+        self.viz_insight_label.setWordWrap(True)
+        self.viz_insight_label.setStyleSheet("font-size: 12.5px; line-height: 140%;")
+        vi_lay.addWidget(self.viz_insight_label)
+        lay.addWidget(viz_ins_card)
         return page
 
     # ---------------- Page 5: Machine Learning ----------------
@@ -686,6 +907,7 @@ class MainWindow(QMainWindow):
         hdr, self.ml_badge = self._page_header(
             "Makine Öğrenmesi & Model Karşılaştırma",
             "Sınıflandırma, regresyon ve kümeleme modellerini otomatik boru hattıyla (Pipeline) eğitip karşılaştırın.",
+            next_page=(5, "Sonraki: Canlı Tahmin"),
         )
         lay.addLayout(hdr)
 
@@ -794,9 +1016,16 @@ class MainWindow(QMainWindow):
         m_hdr.addWidget(self.ml_best_badge)
         m_hdr.addWidget(self.btn_save_model_ml)
         m_lay.addLayout(m_hdr)
-        self.ml_metrics_table = _make_table(min_height=145)
-        self.ml_metrics_table.setMaximumHeight(180)
+        self.ml_metrics_table = _make_table(min_height=135)
+        self.ml_metrics_table.setMaximumHeight(168)
         m_lay.addWidget(self.ml_metrics_table)
+        self.ml_insight_label = QLabel(
+            "Model eğitildiğinde en iyi algoritmanın değerlendirme özeti ve önerisi burada görüntülenir."
+        )
+        self.ml_insight_label.setObjectName("muted")
+        self.ml_insight_label.setWordWrap(True)
+        self.ml_insight_label.setStyleSheet("font-size: 12px;")
+        m_lay.addWidget(self.ml_insight_label)
         right.addWidget(met_card)
 
         self.ml_tabs = QTabWidget()
@@ -876,6 +1105,24 @@ class MainWindow(QMainWindow):
         self.pred_prob_box = QVBoxLayout()
         self.pred_prob_box.setSpacing(8)
         o_lay.addLayout(self.pred_prob_box)
+
+        action_card, act_lay = _make_card("actionCard")
+        act_hdr = QHBoxLayout()
+        act_title = QLabel("Karar & İş Aksiyonu Önerisi")
+        act_title.setObjectName("sectionTitle")
+        self.pred_risk_badge = QLabel("Bekleniyor")
+        self.pred_risk_badge.setObjectName("badgeAccent")
+        act_hdr.addWidget(act_title, 1)
+        act_hdr.addWidget(self.pred_risk_badge)
+        act_lay.addLayout(act_hdr)
+        self.pred_action_text = QLabel(
+            "Tahmin çalıştırıldığında bu kayıt için risk seviyesi, istatistiksel kıyaslama ve "
+            "önerilen iş aksiyonu burada otomatik olarak oluşturulur."
+        )
+        self.pred_action_text.setWordWrap(True)
+        self.pred_action_text.setStyleSheet("font-size: 12.5px; line-height: 145%;")
+        act_lay.addWidget(self.pred_action_text)
+        o_lay.addWidget(action_card)
         o_lay.addStretch(1)
         top.addWidget(out_card, 2)
         lay.addLayout(top)
@@ -976,22 +1223,54 @@ class MainWindow(QMainWindow):
         if df is None:
             return
         prof = profile_dataframe(df)
+        eff_miss = prof.missing_cells + prof.hidden_missing_cells
+        total_cells = max(1, prof.rows * prof.cols)
+        miss_ratio = eff_miss / total_cells
+        dup_ratio = prof.duplicate_rows / max(1, prof.rows)
+        quality_score = max(0, min(100, int(round(100 - (miss_ratio * 220) - (dup_ratio * 120) - (3 if prof.hidden_missing_cells > 0 else 0)))))
+
+        # Clear old tag pills
+        while self.eda_tags_row.count():
+            item = self.eda_tags_row.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.deleteLater()
+
         if self.current_spec is not None:
             self.eda_desc_title.setText(f"{self.current_spec.title} — {self.current_spec.subtitle}")
+            self.eda_domain_badge.setText(self.current_spec.domain)
             self.eda_desc_body.setText(
-                f"{self.current_spec.description}\nKaynak: {self.current_spec.source_name}"
+                f"{self.current_spec.description}  •  Kaynak: {self.current_spec.source_name}"
             )
+            self.eda_goal_label.setText(f"<b>CRISP-DM İş Hedefi:</b> {self.current_spec.business_goal}")
+            for tag_txt in self.current_spec.curriculum_tags:
+                pill = QLabel(f"# {tag_txt}")
+                pill.setObjectName("tagPill")
+                self.eda_tags_row.addWidget(pill)
         else:
             self.eda_desc_title.setText(f"Özel Veri Seti — {self.current_name}")
+            self.eda_domain_badge.setText("Özel CSV")
             self.eda_desc_body.setText(
                 "Kullanıcı tarafından yüklenen özel CSV dosyası üzerinde tüm CRISP-DM adımları aktif olarak çalışır."
             )
+            self.eda_goal_label.setText(
+                "<b>CRISP-DM İş Hedefi:</b> Veri kalitesini değerlendirip istatistiksel testler ve makine öğrenmesi ile öngörü üretmek."
+            )
+            for tag_txt in ("Özel Veri Seti", "CRISP-DM", "Otomatik Pipeline"):
+                pill = QLabel(f"# {tag_txt}")
+                pill.setObjectName("tagPill")
+                self.eda_tags_row.addWidget(pill)
+        self.eda_tags_row.addStretch(1)
+
+        self.eda_quality_badge.setText(f"Veri Kalitesi: {quality_score}/100")
+        self.eda_quality_badge.setObjectName("badgeSuccess" if quality_score >= 92 else "badgeWarning")
+        self.eda_quality_badge.style().unpolish(self.eda_quality_badge)
+        self.eda_quality_badge.style().polish(self.eda_quality_badge)
 
         self.kpi_rows.setText(_fmt_int(prof.rows))
         self.kpi_rows_note.setText("Toplam gözlem")
         self.kpi_cols.setText(str(prof.cols))
         self.kpi_cols_note.setText(f"{len(prof.numeric_cols)} sayısal, {len(prof.categorical_cols)} kategorik")
-        eff_miss = prof.missing_cells + prof.hidden_missing_cells
         self.kpi_miss.setText(_fmt_int(eff_miss))
         if prof.hidden_missing_cells > 0:
             self.kpi_miss_note.setText(f"{prof.missing_cells} NaN + {prof.hidden_missing_cells} gizli boşluk")
@@ -1001,6 +1280,44 @@ class MainWindow(QMainWindow):
         self.kpi_dup_note.setText("Tekrarlanan kayıt")
         self.kpi_mem.setText(f"{prof.memory_kb:.1f} KB")
         self.kpi_mem_note.setText("Bellek boyutu")
+
+        # Build dynamic EDA insights
+        bullets: list[str] = []
+        if eff_miss > 0:
+            miss_s = effective_missing_series(df)
+            top_m = miss_s[miss_s > 0].sort_values(ascending=False)
+            if not top_m.empty:
+                top_col = str(top_m.index[0])
+                top_cnt = int(top_m.iloc[0])
+                bullets.append(
+                    f"<b>Eksik Veri Uyarısı:</b> En fazla eksik/boşluk <b>{top_col}</b> sütununda ({_fmt_int(top_cnt)} kayıt). "
+                    "2. sekmede tek tıkla temizleyebilirsiniz."
+                )
+        else:
+            bullets.append("<b>Temiz Veri:</b> Aktif çalışma verisinde eksik veya gizli boşluklu hücre bulunmuyor.")
+
+        corr = correlation_matrix(df)
+        if corr.shape[0] >= 2:
+            best_pair = None
+            best_val = 0.0
+            cols = list(corr.columns)
+            for i in range(len(cols)):
+                for j in range(i + 1, len(cols)):
+                    val = float(corr.iloc[i, j])
+                    if not np.isnan(val) and abs(val) > abs(best_val):
+                        best_val = val
+                        best_pair = (cols[i], cols[j])
+            if best_pair is not None:
+                bullets.append(
+                    f"<b>En Güçlü Sayısal Korelasyon:</b> <b>{best_pair[0]}</b> ↔ <b>{best_pair[1]}</b> (r = {best_val:+.3f})."
+                )
+
+        if self.current_spec is not None:
+            for ins in self.current_spec.key_insights[:2]:
+                bullets.append(ins)
+            if self.current_spec.recommended_workflow:
+                bullets.append(f"<b>Önerilen Akış:</b> {self.current_spec.recommended_workflow}")
+        self.eda_insights_label.setText("<br>".join(f"• {b}" for b in bullets))
 
         prof_rows = [
             [c.name, c.dtype, c.kind, c.missing_count, f"%{c.missing_pct:.2f}", c.unique_count, c.summary]
@@ -1025,10 +1342,13 @@ class MainWindow(QMainWindow):
         if self.raw_df is None or self.df is None:
             return
         self.prep_chart.plot_missing_bars(self.df)
+        raw_miss = int(effective_missing_series(self.raw_df).sum())
+        cur_miss = int(effective_missing_series(self.df).sum())
         self.prep_rows_before.setText(_fmt_int(len(self.raw_df)))
         self.prep_rows_after.setText(_fmt_int(len(self.df)))
-        self.prep_miss_before.setText(_fmt_int(int(effective_missing_series(self.raw_df).sum())))
-        self.prep_miss_after.setText(_fmt_int(int(effective_missing_series(self.df).sum())))
+        self.prep_miss_before.setText(_fmt_int(raw_miss))
+        self.prep_miss_after.setText(_fmt_int(cur_miss))
+        self.prep_miss_after_note.setText("Temiz veri (OK)" if cur_miss == 0 else f"{cur_miss} eksik kaldı")
         if self.last_report is None:
             self.prep_log.setPlainText(
                 "Henüz ön işleme uygulanmadı. Soldaki parametreleri ayarlayıp 'Ön İşlemeyi Uygula' düğmesine tıklayın."
@@ -1137,6 +1457,7 @@ class MainWindow(QMainWindow):
 
         self.cmb_stat_col1.blockSignals(False)
         self.cmb_stat_col2.blockSignals(False)
+        self.stat_guide_label.setText(STAT_TEST_GUIDES.get(ttype, ""))
 
     def _on_run_stat_test(self) -> None:
         if self.df is None:
@@ -1209,16 +1530,54 @@ class MainWindow(QMainWindow):
         try:
             if vtype == "hist" and x:
                 self.viz_chart.plot_histogram_kde(self.df, x, hue)
+                s = pd.to_numeric(self.df[x], errors="coerce").dropna()
+                if not s.empty:
+                    self.viz_insight_label.setText(
+                        f"<b>Histogram + KDE ({x}):</b> Ortalama = <b>{s.mean():.2f}</b> • Medyan = <b>{s.median():.2f}</b> • "
+                        f"Std = <b>{s.std():.2f}</b> • Aralık: [{s.min():.2f}, {s.max():.2f}]."
+                        + (f" Grup kırılımı: <b>{hue}</b>." if hue else "")
+                    )
             elif vtype == "box" and x:
                 self.viz_chart.plot_boxplot(self.df, x, hue)
+                s = pd.to_numeric(self.df[x], errors="coerce").dropna()
+                if not s.empty:
+                    q1, q3 = float(s.quantile(0.25)), float(s.quantile(0.75))
+                    iqr = q3 - q1
+                    self.viz_insight_label.setText(
+                        f"<b>Kutu Grafiği ({x}):</b> Q1 = <b>{q1:.2f}</b> • Medyan = <b>{s.median():.2f}</b> • "
+                        f"Q3 = <b>{q3:.2f}</b> • IQR = <b>{iqr:.2f}</b>. Bıyıkların dışındaki noktalar olası aykırı değerleri gösterir."
+                    )
             elif vtype == "scatter" and x and y:
                 self.viz_chart.plot_scatter(self.df, x, y, hue)
+                sx = pd.to_numeric(self.df[x], errors="coerce")
+                sy = pd.to_numeric(self.df[y], errors="coerce")
+                valid = pd.concat([sx, sy], axis=1).dropna()
+                if len(valid) > 2:
+                    r = float(valid.iloc[:, 0].corr(valid.iloc[:, 1]))
+                    self.viz_insight_label.setText(
+                        f"<b>Saçılım Grafiği ({x} vs {y}):</b> Pearson korelasyon katsayısı <b>r = {r:+.3f}</b> "
+                        f"({len(valid):,} geçerli gözlem)."
+                    )
             elif vtype == "bar" and x:
                 self.viz_chart.plot_category_bar(self.df, x, hue)
+                vc = self.df[x].astype(str).value_counts()
+                if not vc.empty:
+                    top_k, top_v = str(vc.index[0]), int(vc.iloc[0])
+                    pct = 100.0 * top_v / max(1, len(self.df))
+                    self.viz_insight_label.setText(
+                        f"<b>Kategori Dağılımı ({x}):</b> Toplam <b>{len(vc)}</b> benzersiz kategori. "
+                        f"En sık görülen: <b>{top_k}</b> ({_fmt_int(top_v)} kayıt, %{pct:.1f})."
+                    )
             elif vtype == "heatmap":
-                self.viz_chart.plot_heatmap(correlation_matrix(self.df))
+                corr = correlation_matrix(self.df)
+                self.viz_chart.plot_heatmap(corr)
+                self.viz_insight_label.setText(
+                    f"<b>Korelasyon Isı Haritası:</b> {corr.shape[0]} sayısal değişken arasındaki doğrusal ilişkiler "
+                    "(+1'e yakın güçlü pozitif, -1'e yakın güçlü negatif ilişki)."
+                )
         except Exception as exc:
             self.viz_chart.show_message(f"Grafik oluşturulamadı: {exc}")
+            self.viz_insight_label.setText(f"Grafik yorumlanamadı: {exc}")
 
     def _on_save_viz_png(self) -> None:
         path, _ = QFileDialog.getSaveFileName(self, "Grafiği Kaydet", "grafik.png", "PNG Dosyası (*.png)")
@@ -1268,6 +1627,9 @@ class MainWindow(QMainWindow):
         self._on_ml_task_changed()
         self.ml_best_badge.setText("Model bekleniyor")
         self.ml_status.setText("Hazır")
+        self.ml_insight_label.setText(
+            "Model eğitildiğinde en iyi algoritmanın değerlendirme özeti ve önerisi burada görüntülenir."
+        )
         self.btn_save_model_ml.setEnabled(False)
         self.btn_save_model_pred.setEnabled(False)
         self.ml_progress.setVisible(False)
@@ -1346,6 +1708,15 @@ class MainWindow(QMainWindow):
             self.ml_status.setText(
                 f"Kümeleme tamamlandı (Davies-Bouldin: {result.davies_bouldin:.3f}, Inertia: {result.inertia:.1f})."
             )
+            sil_quality = (
+                "güçlü ayrışma" if result.silhouette >= 0.50
+                else ("orta-iyi ayrışma" if result.silhouette >= 0.35 else "zayıf/örtüşen ayrışma")
+            )
+            self.ml_insight_label.setText(
+                f"<b>Kümeleme Özeti:</b> K-Means algoritması <b>k = {result.chosen_k}</b> küme ile en iyi "
+                f"Silhouette skorunu (<b>{result.silhouette:.3f}</b> — {sil_quality}) elde etti. "
+                f"PCA 2B eksenleri toplam varyansın <b>%{sum(result.pca_variance) * 100:.1f}</b>'ini açıklıyor."
+            )
             _fill_table(
                 self.ml_metrics_table,
                 list(result.cluster_profile.columns),
@@ -1372,6 +1743,27 @@ class MainWindow(QMainWindow):
             self.ml_status.setText(
                 f"Tamamlandı ({result.train_size} eğitim, {result.test_size} test kaydı)."
             )
+            top_row = result.metrics_table.iloc[0]
+            if result.task_type == "classification":
+                acc = float(top_row.get("Accuracy", 0.0))
+                f1 = float(top_row.get("F1", 0.0))
+                auc = top_row.get("ROC-AUC", None)
+                auc_txt = f" • ROC-AUC: <b>{float(auc):.3f}</b>" if auc is not None and not pd.isna(auc) else ""
+                top_feat = result.feature_importances[0][0] if result.feature_importances else "—"
+                self.ml_insight_label.setText(
+                    f"<b>Değerlendirme Özeti:</b> <b>{result.best_model_name}</b> en yüksek performansı gösterdi "
+                    f"(Accuracy: <b>%{acc * 100:.1f}</b> • F1: <b>{f1:.3f}</b>{auc_txt}). "
+                    f"Kararda en belirleyici özellik: <b>{top_feat}</b>."
+                )
+            else:
+                r2 = float(top_row.get("R²", 0.0))
+                rmse = float(top_row.get("RMSE", 0.0))
+                top_feat = result.feature_importances[0][0] if result.feature_importances else "—"
+                self.ml_insight_label.setText(
+                    f"<b>Değerlendirme Özeti:</b> <b>{result.best_model_name}</b> hedef varyansın "
+                    f"<b>%{max(0.0, r2) * 100:.1f}</b>'ini açıklıyor (R² = <b>{r2:.3f}</b>, RMSE = <b>{rmse:,.2f}</b>). "
+                    f"En etkili değişken: <b>{top_feat}</b>."
+                )
             _fill_table(
                 self.ml_metrics_table,
                 list(result.metrics_table.columns),
@@ -1480,6 +1872,7 @@ class MainWindow(QMainWindow):
                 ml_result=self.ml_result,
                 crisp_steps=steps,
                 charts_png_bytes=charts,
+                business_goal=self.current_spec.business_goal if self.current_spec else "",
             )
             QMessageBox.information(self, "Rapor Oluşturuldu", f"HTML raporu kaydedildi:\n{path}")
         except Exception as exc:
@@ -1513,6 +1906,14 @@ class MainWindow(QMainWindow):
             self.btn_predict.setEnabled(False)
             self.pred_result_val.setText("—")
             self.pred_result_sub.setText("Model eğitildikten sonra canlı sonuç burada görüntülenir.")
+            self.pred_risk_badge.setText("Bekleniyor")
+            self.pred_risk_badge.setObjectName("badgeAccent")
+            self.pred_risk_badge.style().unpolish(self.pred_risk_badge)
+            self.pred_risk_badge.style().polish(self.pred_risk_badge)
+            self.pred_action_text.setText(
+                "Tahmin çalıştırıldığında bu kayıt için risk seviyesi, istatistiksel kıyaslama ve "
+                "önerilen iş aksiyonu burada otomatik olarak oluşturulur."
+            )
             return
 
         if isinstance(self.ml_result, ClusteringResult):
@@ -1578,24 +1979,94 @@ class MainWindow(QMainWindow):
         if out["task_type"] == "classification":
             self.pred_result_val.setText(f"Tahmin: {out['label']}")
             self.pred_result_sub.setText(f"Model: {self.ml_result.best_model_name} • Sınıf Olasılıkları:")
-            for cls_name, pct in sorted(out["probabilities"].items(), key=lambda x: x[1], reverse=True):
+            probs_sorted = sorted(out["probabilities"].items(), key=lambda x: x[1], reverse=True)
+            for cls_name, pct in probs_sorted:
                 lbl = QLabel(f"{cls_name}: %{pct:.1f}")
                 bar = QProgressBar()
                 bar.setRange(0, 100)
                 bar.setValue(int(round(pct)))
                 self.pred_prob_box.addWidget(lbl)
                 self.pred_prob_box.addWidget(bar)
+
+            # Decision & Business Action recommendation
+            pos_pct = out["probabilities"].get("Yes", out["probabilities"].get("1", probs_sorted[0][1]))
+            is_churn = self.ml_result.target_col.lower() == "churn"
+            if is_churn:
+                if pos_pct >= 60.0:
+                    badge_txt, badge_style = "Yüksek Kayıp Riski", "badgeDanger"
+                    action_html = (
+                        f"<b>Acil Elde Tutma Aksiyonu (Churn Olasılığı %{pos_pct:.1f}):</b> "
+                        "Müşteri abonelik iptaline çok yakın. 12/24 aylık indirimli sözleşme teklifi, "
+                        "ek internet/güvenlik paketi ve proaktif müşteri temsilcisi araması önerilir."
+                    )
+                elif pos_pct >= 35.0:
+                    badge_txt, badge_style = "Orta Risk — İzleme", "badgeWarning"
+                    action_html = (
+                        f"<b>Önleyici Sadakat Aksiyonu (Churn Olasılığı %{pos_pct:.1f}):</b> "
+                        "Müşteri kararsız bölgede. Aylık sözleşmeden yıllık plana geçiş teşviki ve "
+                        "otomatik ödeme indirimi ile bağlılık güçlendirilmelidir."
+                    )
+                else:
+                    badge_txt, badge_style = "Düşük Risk — Sadık", "badgeSuccess"
+                    action_html = (
+                        f"<b>Sadakat & Çapraz Satış (Churn Olasılığı %{pos_pct:.1f}):</b> "
+                        "Müşteri profili stabil görünüyor. Mevcut memnuniyeti korumak için sadakat "
+                        "puanı veya üst paket (upsell) fırsatları değerlendirilebilir."
+                    )
+            else:
+                top_cls, top_p = probs_sorted[0]
+                badge_txt = f"Güven: %{top_p:.1f}"
+                badge_style = "badgeSuccess" if top_p >= 70.0 else "badgeWarning"
+                action_html = (
+                    f"<b>Karar Özeti:</b> Model <b>{top_cls}</b> sınıfını <b>%{top_p:.1f}</b> güvenle tahmin etti. "
+                    + ("Yüksek güven seviyesi doğrudan karar desteği için uygundur."
+                       if top_p >= 70.0 else "Sınıf olasılıkları birbirine yakın; ek uzman incelemesi önerilir.")
+                )
+            self.pred_risk_badge.setText(badge_txt)
+            self.pred_risk_badge.setObjectName(badge_style)
+            self.pred_action_text.setText(action_html)
+
         elif out["task_type"] == "regression":
-            self.pred_result_val.setText(f"{out['value']:,.2f}".replace(",", " ").replace(".", ","))
+            val = float(out["value"])
+            self.pred_result_val.setText(f"{val:,.2f}".replace(",", " ").replace(".", ","))
             self.pred_result_sub.setText(
                 f"Hedef '{self.ml_result.target_col}' için {self.ml_result.best_model_name} tahmini."
             )
+            if self.df is not None and self.ml_result.target_col in self.df.columns:
+                target_s = pd.to_numeric(self.df[self.ml_result.target_col], errors="coerce").dropna()
+                mean_v = float(target_s.mean())
+                med_v = float(target_s.median())
+                pct_rank = float((target_s <= val).mean() * 100.0)
+                diff_pct = ((val - mean_v) / mean_v * 100.0) if mean_v != 0 else 0.0
+                if pct_rank >= 75:
+                    badge_txt, badge_style = f"Üst Dilim (%{pct_rank:.0f})", "badgeSuccess"
+                elif pct_rank >= 30:
+                    badge_txt, badge_style = f"Orta Segment (%{pct_rank:.0f})", "badgeAccent"
+                else:
+                    badge_txt, badge_style = f"Alt Dilim (%{pct_rank:.0f})", "badgeWarning"
+                self.pred_risk_badge.setText(badge_txt)
+                self.pred_risk_badge.setObjectName(badge_style)
+                self.pred_action_text.setText(
+                    f"<b>Piyasa Kıyaslaması:</b> Tahmin edilen değer veri seti ortalamasının "
+                    f"(<b>{mean_v:,.1f}</b>) <b>{diff_pct:+.1f}%</b> kadar "
+                    f"{'üzerinde' if diff_pct >= 0 else 'altında'} ve medyanın (<b>{med_v:,.1f}</b>) "
+                    f"yaklaşık <b>%{pct_rank:.0f}</b> yüzdelik diliminde yer alıyor."
+                )
         else:
             self.pred_result_val.setText(out["label"])
             prof = out.get("profile", {})
             lines = [f"{k}: {v}" for k, v in prof.items() if k != "Küme"]
             self.pred_result_sub.setText("Seçilen müşterinin atandığı segment profili:\n" + "\n".join(lines))
+            self.pred_risk_badge.setText(out["label"])
+            self.pred_risk_badge.setObjectName("badgeGold")
+            self.pred_action_text.setText(
+                f"<b>Segmentasyon Önerisi:</b> Bu kayıt <b>{out['label']}</b> profiline en yakın merkeze atandı. "
+                "Segmentin ortalama gelir/harcama özelliklerine göre özel kampanya, sadakat indirimi "
+                "veya hedef kitle mesajı kurgulanabilir."
+            )
 
+        self.pred_risk_badge.style().unpolish(self.pred_risk_badge)
+        self.pred_risk_badge.style().polish(self.pred_risk_badge)
         self.pred_done = True
         self._update_crisp_checklist()
 
@@ -1604,9 +2075,23 @@ class MainWindow(QMainWindow):
         done_count = sum(1 for _, ok in steps if ok)
         self.crisp_progress.setValue(done_count)
         self.crisp_progress.setFormat(f"{done_count} / 6 Aşama Tamamlandı")
+        self.side_prog_lbl.setText(f"CRISP-DM İlerlemesi: {done_count} / 6")
+        self.side_prog_bar.setValue(done_count)
+
+        step_details = [
+            f"Aktif veri seti ve iş problemi tanımlandı ({self.current_name}).",
+            "Veri kalitesi skoru, sütun profili ve otomatik içgörüler çıkarıldı.",
+            "Eksik/gizli boşluk, duplike ve aykırı değer temizliği tamamlandı." if self.last_report else "Henüz ön işleme uygulanmadı (2. sekme).",
+            "Hipotez testleri ve görsel dağılım keşfi gerçekleştirildi." if (self.stat_done or self.viz_done) else "İstatistik veya görselleştirme sekmesi bekleniyor.",
+            (f"En iyi model hazır ({self.ml_result.best_model_name})." if isinstance(self.ml_result, MLResult)
+             else (f"K-Means kümeleme tamamlandı (k={self.ml_result.chosen_k})." if isinstance(self.ml_result, ClusteringResult)
+                   else "Model eğitimi henüz çalıştırılmadı (5. sekme).")),
+            "Canlı tekil tahmin ve iş aksiyonu önerisi üretildi." if self.pred_done else "Canlı tahmin çalıştırılması bekleniyor.",
+        ]
         html_lines = [
             f"<span style='color:{'#10b981' if ok else '#94a3b8'}; font-weight:700;'>"
-            f"{'[OK]' if ok else '[--]'}</span>  <b>{title}</b>"
-            for title, ok in steps
+            f"{'[OK]' if ok else '[--]'}</span>  <b>{title}</b> "
+            f"<span style='color:#64748b;'>— {detail}</span>"
+            for (title, ok), detail in zip(steps, step_details)
         ]
         self.crisp_list.setText("<br>".join(html_lines))

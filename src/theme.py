@@ -1,59 +1,73 @@
-"""Dark Studio and Clean Light themes + Qt QSS generator for VeriLab Studio."""
+"""Refined Soft Dark & Eye-Friendly Light themes + Qt QSS generator for VeriLab Studio."""
 
 from __future__ import annotations
 
 THEMES: dict[str, dict[str, str]] = {
     "dark": {
         "name": "dark",
-        "bg": "#0b1120",
-        "surface": "#111a2e",
-        "surface_alt": "#16213a",
-        "sidebar": "#070c18",
-        "border": "#22304f",
-        "border_soft": "#1a2640",
-        "text": "#eef2ff",
-        "text_muted": "#94a3b8",
-        "text_subtle": "#64748b",
-        "accent": "#3b82f6",
-        "accent_hover": "#2563eb",
-        "accent_soft": "#172b52",
-        "turkcell_gold": "#facc15",
-        "success": "#10b981",
-        "success_soft": "#0d2e26",
-        "warning": "#f59e0b",
-        "warning_soft": "#33250c",
-        "danger": "#ef4444",
-        "danger_soft": "#381519",
-        "chart_bg": "#111a2e",
-        "chart_grid": "#243352",
+        "bg": "#121621",
+        "surface": "#1a2030",
+        "surface_alt": "#222a3d",
+        "sidebar_top": "#0e121b",
+        "sidebar_bot": "#151c2b",
+        "border": "#2b354b",
+        "border_soft": "#222b3e",
+        "text": "#e5ecf6",
+        "text_muted": "#9aa6bd",
+        "text_subtle": "#728099",
+        "accent": "#5b8def",
+        "accent_hover": "#467be6",
+        "accent_soft": "#1f2e4b",
+        "banner_start": "#1a2740",
+        "banner_end": "#1c2336",
+        "insight_bg": "#182133",
+        "insight_border": "#2c3954",
+        "turkcell_gold": "#e2b94b",
+        "purple": "#9f7aea",
+        "cyan": "#38b2ac",
+        "success": "#34b88a",
+        "success_soft": "#152e2b",
+        "warning": "#e0a23b",
+        "warning_soft": "#302617",
+        "danger": "#e06464",
+        "danger_soft": "#341d22",
+        "chart_bg": "#1a2030",
+        "chart_grid": "#2a344a",
         "chart_fg": "#cbd5e1",
-        "chart_palette": "#3b82f6,#facc15,#10b981,#f97316,#a855f7,#ec4899,#06b6d4,#eab308",
+        "chart_palette": "#5b8def,#e2b94b,#34b88a,#e88d55,#9f7aea,#d975a4,#38b2ac,#9ec856",
     },
     "light": {
         "name": "light",
-        "bg": "#f4f6fb",
-        "surface": "#ffffff",
-        "surface_alt": "#f1f5f9",
-        "sidebar": "#0f172a",
-        "border": "#dbe3ef",
-        "border_soft": "#e8edf5",
-        "text": "#0f172a",
-        "text_muted": "#475569",
-        "text_subtle": "#64748b",
-        "accent": "#2563eb",
-        "accent_hover": "#1d4ed8",
-        "accent_soft": "#e8f0fe",
-        "turkcell_gold": "#eab308",
-        "success": "#059669",
-        "success_soft": "#e6f7f1",
-        "warning": "#d97706",
-        "warning_soft": "#fef3e2",
-        "danger": "#dc2626",
-        "danger_soft": "#fdecec",
-        "chart_bg": "#ffffff",
-        "chart_grid": "#e2e8f0",
-        "chart_fg": "#1e293b",
-        "chart_palette": "#2563eb,#d97706,#059669,#ea580c,#7c3aed,#db2777,#0891b2,#65a30d",
+        "bg": "#e8edf3",
+        "surface": "#f3f6f9",
+        "surface_alt": "#e3e8f0",
+        "sidebar_top": "#1c2434",
+        "sidebar_bot": "#232e42",
+        "border": "#cdd6e2",
+        "border_soft": "#dce3ec",
+        "text": "#232d3f",
+        "text_muted": "#546277",
+        "text_subtle": "#6d7c92",
+        "accent": "#3b6fd4",
+        "accent_hover": "#2f5ec0",
+        "accent_soft": "#dce7f7",
+        "banner_start": "#e4ecf8",
+        "banner_end": "#eef2f8",
+        "insight_bg": "#edf1f7",
+        "insight_border": "#cad4e2",
+        "turkcell_gold": "#c28e18",
+        "purple": "#7452c7",
+        "cyan": "#1f8c96",
+        "success": "#1e8e68",
+        "success_soft": "#ddf0e9",
+        "warning": "#b97716",
+        "warning_soft": "#f4ead7",
+        "danger": "#c44545",
+        "danger_soft": "#f5e2e2",
+        "chart_bg": "#f3f6f9",
+        "chart_grid": "#d5dde8",
+        "chart_fg": "#2c384a",
+        "chart_palette": "#3b6fd4,#c28e18,#1e8e68,#d16d36,#7452c7,#bd4e84,#1f8c96,#6c942c",
     },
 }
 
@@ -71,80 +85,149 @@ QMainWindow, QWidget#workspace, QWidget#page, QScrollArea, QWidget#scrollContent
     border: none;
 }}
 QFrame#sidebar {{
-    background-color: {t['sidebar']};
-    border-right: 1px solid #1b2844;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+        stop:0 {t['sidebar_top']}, stop:1 {t['sidebar_bot']});
+    border-right: 1px solid #253048;
+}}
+QFrame#brandBox {{
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #293652;
+    border-left: 4px solid #e2b94b;
+    border-radius: 12px;
 }}
 QLabel#brandTitle {{
-    color: #f8fafc;
-    font-size: 21px;
+    color: #f3f6fb;
+    font-size: 20px;
     font-weight: 800;
     letter-spacing: 0.2px;
 }}
+QLabel#brandSub {{
+    color: #9cb5dc;
+    font-size: 11px;
+    font-weight: 500;
+}}
 QLabel#brandTag {{
-    color: #facc15;
-    font-size: 10px;
-    font-weight: 700;
+    color: #e2b94b;
+    font-size: 9.5px;
+    font-weight: 800;
     letter-spacing: 1px;
 }}
 QLabel#sideCaption {{
-    color: #64748b;
+    color: #7d8ca6;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.9px;
 }}
 QLabel#sideFooter {{
-    color: #94a3b8;
+    color: #8b9ab3;
+    font-size: 10.5px;
+}}
+QFrame#sideProgressCard {{
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid #26344f;
+    border-radius: 10px;
+}}
+QLabel#sideProgressLabel {{
+    color: #d1dcf0;
     font-size: 11px;
+    font-weight: 700;
+}}
+QProgressBar#sideProgressBar {{
+    background: #1d283d;
+    border: none;
+    border-radius: 4px;
+    height: 7px;
+}}
+QProgressBar#sideProgressBar::chunk {{
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #e2b94b, stop:1 #34b88a);
+    border-radius: 4px;
 }}
 QPushButton#navBtn {{
-    color: #cbd5e1;
+    color: #c4d0e4;
     background: transparent;
     border: none;
-    border-radius: 10px;
+    border-left: 3px solid transparent;
+    border-radius: 9px;
     text-align: left;
-    padding: 11px 14px;
+    padding: 10px 13px;
     font-size: 13px;
     font-weight: 600;
 }}
 QPushButton#navBtn:hover {{
-    background: #17233b;
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4f7fc;
 }}
 QPushButton#navBtn:checked {{
-    background: #1d4ed8;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #2b4c8c, stop:1 #3862b0);
+    border-left: 4px solid #e2b94b;
     color: #ffffff;
+    font-weight: 700;
 }}
 QPushButton#sideAction {{
-    background: #132038;
-    color: #e2e8f0;
-    border: 1px solid #243659;
+    background: rgba(255, 255, 255, 0.05);
+    color: #dce4f2;
+    border: 1px solid #2c3a57;
     border-radius: 9px;
-    padding: 9px 12px;
+    padding: 8px 12px;
     font-weight: 600;
     text-align: center;
 }}
 QPushButton#sideAction:hover {{
-    background: #1d2f52;
-    border-color: #3b82f6;
+    background: rgba(91, 141, 239, 0.18);
+    border-color: #5b8def;
+    color: #ffffff;
+}}
+QPushButton#sideAutoBtn {{
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 #246b56, stop:1 #2b8268);
+    color: #f4fbf8;
+    border: 1px solid #34a07e;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-weight: 700;
+    text-align: center;
+}}
+QPushButton#sideAutoBtn:hover {{
+    background: #2f8f72;
+    border-color: #4cc29c;
+}}
+QPushButton#sideGoldBtn {{
+    background: rgba(226, 185, 75, 0.10);
+    color: #ebd07f;
+    border: 1px solid rgba(226, 185, 75, 0.45);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-weight: 700;
+    text-align: center;
+}}
+QPushButton#sideGoldBtn:hover {{
+    background: rgba(226, 185, 75, 0.18);
+    border-color: #e2b94b;
+    color: #f7e4a8;
 }}
 QComboBox#sideCombo {{
-    background: #132038;
-    color: #f1f5f9;
-    border: 1px solid #243659;
+    background: rgba(255, 255, 255, 0.05);
+    color: #edf2fa;
+    border: 1px solid #2c3a57;
     border-radius: 9px;
     padding: 8px 10px;
     font-weight: 600;
 }}
+QComboBox#sideCombo:hover {{
+    border-color: #5b8def;
+}}
 QComboBox#sideCombo::drop-down {{ border: none; width: 24px; }}
 QComboBox#sideCombo QAbstractItemView {{
-    background: #0f172a;
-    color: #f1f5f9;
-    selection-background-color: #1d4ed8;
-    border: 1px solid #243659;
+    background: #171f30;
+    color: #edf2fa;
+    selection-background-color: #355da8;
+    border: 1px solid #2c3a57;
 }}
 QLabel#pageTitle {{
-    font-size: 25px;
-    font-weight: 700;
+    font-size: 23px;
+    font-weight: 800;
     color: {t['text']};
 }}
 QLabel#pageSubtitle {{
@@ -157,14 +240,14 @@ QLabel#sectionTitle {{
     color: {t['text']};
 }}
 QLabel#kpiLabel {{
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     color: {t['text_muted']};
-    letter-spacing: 0.4px;
+    letter-spacing: 0.5px;
 }}
 QLabel#kpiValue {{
-    font-size: 24px;
-    font-weight: 700;
+    font-size: 23px;
+    font-weight: 800;
     color: {t['text']};
 }}
 QLabel#kpiNote {{
@@ -174,12 +257,21 @@ QLabel#kpiNote {{
 QLabel#muted {{
     color: {t['text_muted']};
 }}
+QLabel#tagPill {{
+    background: {t['surface_alt']};
+    color: {t['accent']};
+    border: 1px solid {t['border']};
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}}
 QLabel#badgeSuccess {{
     background: {t['success_soft']};
     color: {t['success']};
     border: 1px solid {t['success']};
-    border-radius: 8px;
-    padding: 4px 10px;
+    border-radius: 9px;
+    padding: 4px 11px;
     font-weight: 700;
     font-size: 12px;
 }}
@@ -187,8 +279,17 @@ QLabel#badgeWarning {{
     background: {t['warning_soft']};
     color: {t['warning']};
     border: 1px solid {t['warning']};
-    border-radius: 8px;
-    padding: 4px 10px;
+    border-radius: 9px;
+    padding: 4px 11px;
+    font-weight: 700;
+    font-size: 12px;
+}}
+QLabel#badgeDanger {{
+    background: {t['danger_soft']};
+    color: {t['danger']};
+    border: 1px solid {t['danger']};
+    border-radius: 9px;
+    padding: 4px 11px;
     font-weight: 700;
     font-size: 12px;
 }}
@@ -196,8 +297,17 @@ QLabel#badgeAccent {{
     background: {t['accent_soft']};
     color: {t['accent']};
     border: 1px solid {t['accent']};
-    border-radius: 8px;
-    padding: 4px 10px;
+    border-radius: 9px;
+    padding: 4px 12px;
+    font-weight: 700;
+    font-size: 12px;
+}}
+QLabel#badgeGold {{
+    background: {t['warning_soft']};
+    color: {t['turkcell_gold']};
+    border: 1px solid {t['turkcell_gold']};
+    border-radius: 9px;
+    padding: 4px 11px;
     font-weight: 700;
     font-size: 12px;
 }}
@@ -207,13 +317,52 @@ QFrame#card {{
     border-radius: 14px;
 }}
 QFrame#bannerCard {{
-    background-color: {t['accent_soft']};
-    border: 1px solid {t['accent']};
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 {t['banner_start']}, stop:1 {t['banner_end']});
+    border: 1px solid {t['border']};
+    border-left: 4px solid {t['turkcell_gold']};
+    border-radius: 13px;
+}}
+QFrame#insightCard {{
+    background-color: {t['insight_bg']};
+    border: 1px solid {t['insight_border']};
+    border-left: 4px solid {t['accent']};
     border-radius: 12px;
 }}
-QFrame#kpiCard {{
+QFrame#actionCard {{
+    background-color: {t['insight_bg']};
+    border: 1px solid {t['insight_border']};
+    border-left: 4px solid {t['success']};
+    border-radius: 12px;
+}}
+QFrame#kpiCard, QFrame#kpiBlue {{
     background-color: {t['surface']};
     border: 1px solid {t['border']};
+    border-top: 3px solid {t['accent']};
+    border-radius: 13px;
+}}
+QFrame#kpiGold {{
+    background-color: {t['surface']};
+    border: 1px solid {t['border']};
+    border-top: 3px solid {t['turkcell_gold']};
+    border-radius: 13px;
+}}
+QFrame#kpiEmerald {{
+    background-color: {t['surface']};
+    border: 1px solid {t['border']};
+    border-top: 3px solid {t['success']};
+    border-radius: 13px;
+}}
+QFrame#kpiAmber {{
+    background-color: {t['surface']};
+    border: 1px solid {t['border']};
+    border-top: 3px solid {t['warning']};
+    border-radius: 13px;
+}}
+QFrame#kpiPurple {{
+    background-color: {t['surface']};
+    border: 1px solid {t['border']};
+    border-top: 3px solid {t['purple']};
     border-radius: 13px;
 }}
 QPushButton {{
@@ -233,7 +382,8 @@ QPushButton:disabled {{
     background-color: {t['surface_alt']};
 }}
 QPushButton#primaryBtn {{
-    background-color: {t['accent']};
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 {t['accent']}, stop:1 {t['accent_hover']});
     color: #ffffff;
     border: 1px solid {t['accent']};
     border-radius: 9px;
@@ -241,13 +391,25 @@ QPushButton#primaryBtn {{
     font-weight: 700;
 }}
 QPushButton#primaryBtn:hover {{
-    background-color: {t['accent_hover']};
+    background: {t['accent_hover']};
     border-color: {t['accent_hover']};
 }}
 QPushButton#primaryBtn:disabled {{
-    background-color: {t['border']};
+    background: {t['border']};
     border-color: {t['border']};
     color: {t['text_muted']};
+}}
+QPushButton#nextBtn {{
+    background: {t['accent_soft']};
+    color: {t['accent']};
+    border: 1px solid {t['accent']};
+    border-radius: 9px;
+    padding: 7px 14px;
+    font-weight: 700;
+}}
+QPushButton#nextBtn:hover {{
+    background: {t['accent']};
+    color: #ffffff;
 }}
 QComboBox, QSpinBox, QDoubleSpinBox, QLineEdit {{
     background-color: {t['surface_alt']};
@@ -276,13 +438,13 @@ QCheckBox {{
 QCheckBox::indicator {{
     width: 17px;
     height: 17px;
-    border-radius: 4px;
-    border: 1px solid {t['border']};
+    border-radius: 5px;
+    border: 2px solid {t['border']};
     background: {t['surface_alt']};
 }}
 QCheckBox::indicator:checked {{
     background: {t['accent']};
-    border-color: {t['accent']};
+    border: 2px solid {t['turkcell_gold']};
 }}
 QListWidget, QTextEdit {{
     background-color: {t['surface_alt']};
@@ -324,6 +486,7 @@ QTabWidget::pane {{
     border: 1px solid {t['border']};
     border-radius: 12px;
     background: {t['surface']};
+    padding: 8px 6px 4px 6px;
     top: -1px;
 }}
 QTabBar::tab {{
@@ -341,6 +504,8 @@ QTabBar::tab:selected {{
     background: {t['surface']};
     color: {t['accent']};
     border-color: {t['border']};
+    border-top: 2px solid {t['turkcell_gold']};
+    font-weight: 700;
 }}
 QProgressBar {{
     background: {t['surface_alt']};
@@ -348,12 +513,16 @@ QProgressBar {{
     border-radius: 7px;
     text-align: center;
     color: {t['text']};
-    font-weight: 600;
-    height: 18px;
+    font-weight: 700;
+    height: 20px;
 }}
 QProgressBar::chunk {{
-    background: {t['accent']};
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+        stop:0 {t['accent']}, stop:1 {t['cyan']});
     border-radius: 6px;
+}}
+QDialog {{
+    background-color: {t['bg']};
 }}
 QScrollBar:vertical {{
     background: {t['bg']};

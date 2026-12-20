@@ -42,10 +42,59 @@ def export_crisp_dm_html(
     ml_result: MLResult | ClusteringResult | None,
     crisp_steps: list[tuple[str, bool]],
     charts_png_bytes: list[tuple[str, bytes]] | None = None,
+    business_goal: str = "",
 ) -> Path:
     out_path = Path(path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     now_str = datetime.now().strftime("%d.%m.%Y %H:%M")
+
+    eff_miss = profile.missing_cells + profile.hidden_missing_cells
+    total_cells = max(1, profile.rows * profile.cols)
+    quality_score = max(
+        0,
+        min(
+            100,
+            int(
+                round(
+                    100
+                    - ((eff_miss / total_cells) * 220)
+                    - ((profile.duplicate_rows / max(1, profile.rows)) * 120)
+                    - (3 if profile.hidden_missing_cells > 0 else 0)
+                )
+            ),
+        ),
+    )
+
+    goal_html = ""
+    if business_goal:
+        goal_html = f"""
+        <div class="card goal-card">
+          <h2>1. İşi Anlama (Business Understanding)</h2>
+          <p>{html.escape(business_goal)}</p>
+        </div>
+        """
+
+    prof_df = pd.DataFrame(
+        [
+            {
+                "Sütun": c.name,
+                "Tip": c.dtype,
+                "Tür": c.kind,
+                "Eksik": c.missing_count,
+                "Eksik %": f"%{c.missing_pct:.2f}",
+                "Benzersiz": c.unique_count,
+                "Özet": c.summary,
+            }
+            for c in profile.columns
+        ]
+    )
+    profile_html = f"""
+    <div class="card">
+      <h2>Veri Profili ve Sütun Özeti</h2>
+      <p class="muted">Toplam <b>{len(profile.numeric_cols)}</b> sayısal ve <b>{len(profile.categorical_cols)}</b> kategorik değişken tespit edildi (Bellek: <b>{profile.memory_kb:.1f} KB</b>).</p>
+      {_df_to_html_table(prof_df, max_rows=25)}
+    </div>
+    """
 
     # Preprocessing section
     if preprocess_report is not None:
@@ -153,25 +202,31 @@ def export_crisp_dm_html(
     background: var(--bg); color: var(--text); line-height: 1.5;
   }}
   header {{
-    background: linear-gradient(135deg, #0b1120 0%, #1d4ed8 100%);
-    color: #ffffff; padding: 28px 36px;
+    background: linear-gradient(135deg, #070d1b 0%, #173a8a 60%, #1d4ed8 100%);
+    color: #ffffff; padding: 30px 38px;
+    border-bottom: 4px solid #facc15;
   }}
-  header h1 {{ margin: 0 0 6px 0; font-size: 26px; }}
-  header p {{ margin: 0; opacity: 0.88; font-size: 14px; }}
-  .container {{ max-width: 1120px; margin: 24px auto; padding: 0 20px 40px; }}
+  header .eyebrow {{ color: #facc15; font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; }}
+  header h1 {{ margin: 0 0 6px 0; font-size: 27px; }}
+  header p {{ margin: 0; opacity: 0.9; font-size: 14px; }}
+  .container {{ max-width: 1140px; margin: 24px auto; padding: 0 20px 40px; }}
   .kpi-grid {{
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
     gap: 14px; margin-bottom: 18px;
   }}
   .kpi {{
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px;
+    background: var(--card); border: 1px solid var(--border);
+    border-top: 3px solid var(--accent); border-radius: 12px; padding: 16px 18px;
   }}
+  .kpi.gold {{ border-top-color: #eab308; }}
+  .kpi.ok {{ border-top-color: var(--ok); }}
   .kpi .lbl {{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); font-weight: 700; }}
   .kpi .val {{ font-size: 24px; font-weight: 800; margin-top: 4px; }}
   .card {{
     background: var(--card); border: 1px solid var(--border); border-radius: 12px;
     padding: 20px 22px; margin-bottom: 18px; overflow-x: auto;
   }}
+  .goal-card {{ border-left: 5px solid #eab308; background: #fbfdff; }}
   .card h2 {{ margin-top: 0; font-size: 18px; color: var(--text); }}
   .card h3 {{ font-size: 14px; margin: 16px 0 8px; color: var(--muted); }}
   .muted {{ color: var(--muted); font-size: 13px; }}
@@ -182,6 +237,7 @@ def export_crisp_dm_html(
   }}
   table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
   th, td {{ text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }}
+  tbody tr:nth-child(even) {{ background: #f8fafc; }}
   th {{ background: #f1f5f9; color: var(--muted); font-weight: 700; }}
   ul {{ margin: 8px 0 0; padding-left: 20px; }}
   li {{ margin-bottom: 5px; font-size: 13.5px; }}
@@ -194,16 +250,20 @@ def export_crisp_dm_html(
 </head>
 <body>
 <header>
+  <div class="eyebrow">Turkcell Geleceği Yazanlar • Veri Bilimi Portfolyo Raporu</div>
   <h1>VeriLab Studio — CRISP-DM Analiz Raporu</h1>
-  <p>Veri Seti: <b>{html.escape(dataset_name)}</b> • Oluşturma Tarihi: {now_str} • Turkcell Geleceği Yazanlar</p>
+  <p>Veri Seti: <b>{html.escape(dataset_name)}</b> • Oluşturma Tarihi: {now_str}</p>
 </header>
 <div class="container">
   <div class="kpi-grid">
     <div class="kpi"><div class="lbl">Satır Sayısı</div><div class="val">{profile.rows:,}</div></div>
-    <div class="kpi"><div class="lbl">Sütun Sayısı</div><div class="val">{profile.cols}</div></div>
-    <div class="kpi"><div class="lbl">Eksik / Gizli Boşluk</div><div class="val">{profile.missing_cells + profile.hidden_missing_cells}</div></div>
+    <div class="kpi gold"><div class="lbl">Sütun Sayısı</div><div class="val">{profile.cols}</div></div>
+    <div class="kpi"><div class="lbl">Eksik / Gizli Boşluk</div><div class="val">{eff_miss}</div></div>
     <div class="kpi"><div class="lbl">Tekrarlanan Satır</div><div class="val">{profile.duplicate_rows}</div></div>
+    <div class="kpi ok"><div class="lbl">Veri Kalitesi</div><div class="val">{quality_score}/100</div></div>
   </div>
+  {goal_html}
+  {profile_html}
   {prep_html}
   {stats_html}
   {ml_html}
@@ -212,7 +272,7 @@ def export_crisp_dm_html(
     <h2>CRISP-DM İlerleme Durumu ({done_count} / {len(crisp_steps)})</h2>
     <ul style="list-style:none; padding-left:0;">{steps_html}</ul>
   </div>
-  <footer>Bu rapor VeriLab Studio tarafından otomatik olarak oluşturulmuştur.</footer>
+  <footer>Bu rapor VeriLab Studio (Turkcell Geleceği Yazanlar) tarafından otomatik olarak oluşturulmuştur.</footer>
 </div>
 </body>
 </html>

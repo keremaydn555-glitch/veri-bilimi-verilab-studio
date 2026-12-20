@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VeriLab Studio — Turkcell Geleceği Yazanlar Veri Bilimi & CRISP-DM Platformu</title>
+  <meta name="description" content="Turkcell Geleceği Yazanlar için geliştirilen uçtan uca CRISP-DM veri bilimi, istatistik ve makine öğrenmesi analiz platformu." />
+  <style>
+    :root {
+      --bg: #121621;
+      --surface: #1a2030;
+      --surface-alt: #222a3d;
+      --border: #2b354b;
+      --text: #e5ecf6;
+      --muted: #9aa6bd;
+      --subtle: #728099;
+      --accent: #5b8def;
+      --accent-hover: #467be6;
+      --accent-soft: rgba(91, 141, 239, 0.14);
+      --gold: #e2b94b;
+      --gold-soft: rgba(226, 185, 75, 0.14);
+      --ok: #34b88a;
+      --ok-soft: rgba(52, 184, 138, 0.14);
+      --warn: #e0a23b;
+      --warn-soft: rgba(224, 162, 59, 0.15);
+      --danger: #e06464;
+      --danger-soft: rgba(224, 100, 100, 0.15);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    [data-theme="light"] {
+      --bg: #e8edf3;
+      --surface: #f3f6f9;
+      --surface-alt: #e3e8f0;
+      --border: #cdd6e2;
+      --text: #232d3f;
+      --muted: #546277;
+      --subtle: #6d7c92;
+      --accent: #3b6fd4;
+      --accent-hover: #2f5ec0;
+      --accent-soft: rgba(59, 111, 212, 0.12);
+      --gold: #b58212;
+      --gold-soft: rgba(194, 142, 24, 0.14);
+      --ok: #1e8e68;
+      --ok-soft: rgba(30, 142, 104, 0.13);
+      --warn: #b97716;
+      --warn-soft: rgba(185, 119, 22, 0.14);
+      --danger: #c44545;
+      --danger-soft: rgba(196, 69, 69, 0.14);
+      --shadow: 0 10px 26px rgba(35, 45, 63, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 13px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      display: grid; place-items: center; font-weight: 900; color: #0f1522; font-size: 15px;
+    }
+    .brand-text strong { display: block; font-size: 16px; line-height: 1.1; }
+    .brand-text span { font-size: 10.5px; color: var(--gold); font-weight: 700; letter-spacing: 0.7px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 600;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .theme-btn {
+      background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 7px 13px; font-weight: 600; font-size: 12.5px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .theme-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 36px;
+      text-align: center;
+    }
+    .eyebrow {
+      display: inline-block; padding: 5px 13px; border-radius: 999px;
+      background: var(--gold-soft); color: var(--gold);
+      border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 auto 14px; max-width: 780px;
+      font-size: clamp(28px, 4.4vw, 44px); line-height: 1.15; font-weight: 800;
+    }
+    .hero p {
+      margin: 0 auto 26px; max-width: 660px; color: var(--muted); font-size: 16px;
+    }
+    .hero-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 14px;
+      text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: all 0.2s;
+    }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+      border-color: var(--accent); color: #ffffff;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    /* Sections */
+    section { padding: 30px 0 42px; }
+    .sec-head { margin-bottom: 22px; }
+    .sec-head h2 { margin: 0 0 6px; font-size: 24px; font-weight: 800; }
+    .sec-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+    /* Cards */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 15px; padding: 22px; box-shadow: var(--shadow);
+    }
+
+    /* Dataset Switcher */
+    .ds-bar {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;
+    }
+    .ds-pill {
+      flex: 1 1 220px; text-align: left; cursor: pointer;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px 16px; color: var(--text);
+      transition: all 0.2s;
+    }
+    .ds-pill:hover { border-color: var(--accent); }
+    .ds-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-left: 4px solid var(--gold);
+    }
+    .ds-pill strong { display: block; font-size: 14.5px; }
+    .ds-pill span { font-size: 12px; color: var(--muted); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-top: 3px solid var(--accent); border-radius: 13px; padding: 15px 17px;
+    }
+    .kpi.gold { border-top-color: var(--gold); }
+    .kpi.ok { border-top-color: var(--ok); }
+    .kpi.warn { border-top-color: var(--warn); }
+    .kpi .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .kpi .val { font-size: 25px; font-weight: 800; margin: 4px 0 2px; }
+    .kpi .note { font-size: 12px; color: var(--subtle); }
+
+    /* Simple Studio Tabs */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      background: var(--surface-alt); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 9px 15px; font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #ffffff; border-color: var(--accent);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Bars & Metrics */
+    .metric-row { margin-bottom: 13px; }
+    .metric-hdr { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 5px; }
+    .bar-track {
+      height: 11px; background: var(--surface-alt); border-radius: 999px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--ok));
+      transition: width 0.45s ease;
+    }
+
+    /* Simulator Grid */
+    .sim-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+    @media (max-width: 820px) { .sim-grid { grid-template-columns: 1fr; } }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field select, .field input[type="range"] { width: 100%; }
+    .field select {
+      background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+    }
+    .result-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-left: 4px solid var(--ok); border-radius: 12px; padding: 18px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 8px;
+      font-size: 11.5px; font-weight: 800;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+
+    /* Story / How we built it */
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .step-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .step-num {
+      display: inline-block; padding: 3px 9px; border-radius: 7px;
+      background: var(--gold-soft); color: var(--gold); font-weight: 800; font-size: 11.5px;
+      margin-bottom: 8px;
+    }
+    .step-card h3 { margin: 0 0 6px; font-size: 16px; }
+    .step-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+    /* Gallery */
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .shot {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 0.2s;
+    }
+    .shot:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .shot img { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; }
+    .shot figcaption { padding: 9px 12px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(10, 14, 22, 0.86);
+      display: none; place-items: center; z-index: 100; padding: 24px;
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: 95vw; max-height: 88vh; border-radius: 12px; border: 1px solid var(--border); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 42px;
+      text-align: center; color: var(--muted); font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <div class="brand-mark">VL</div>
+        <div class="brand-text">
+          <strong>VeriLab Studio</strong>
+          <span>TURKCELL GELECEĞİ YAZANLAR</span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="#demo">Canlı Demo</a>
+        <a href="#nedir">Bu Proje Nedir?</a>
+        <a href="#nasil">Nasıl Yaptık?</a>
+        <a href="#galeri">Ekran Görüntüleri</a>
+        <button id="themeToggle" class="theme-btn" type="button">Yumuşak Açık Tema</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero container">
+    <div class="eyebrow">Turkcell Geleceği Yazanlar • Veri Bilimi & CRISP-DM</div>
+    <h1>Veri Bilimi Proje Döngüsünü Tek Ekranda Keşfet, Temizle ve Tahmin Et</h1>
+    <p>
+      <strong>VeriLab Studio</strong>; veri keşfi (EDA), ön işleme, istatistiksel hipotez testleri,
+      görselleştirme, 5-Fold çapraz doğrulamalı makine öğrenmesi ve canlı tahmini tek bir sade platformda
+      birleştiren açık kaynak veri bilimi uygulamasıdır.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#demo">Canlı Demoyu Dene</a>
+      <a class="btn" href="#nasil">Nasıl Yaptık?</a>
+      <a class="btn" href="https://github.com" id="repoLink" target="_blank" rel="noopener">GitHub Deposu</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Interactive Demo -->
+    <section id="demo">
+      <div class="sec-head">
+        <h2>Etkileşimli Canlı Demo</h2>
+        <p>Aşağıdan bir veri seti seç; tek tıkla temizliği gör, modelleri kıyasla ve canlı tahmin simülatörünü dene.</p>
+      </div>
+
+      <div class="ds-bar" id="dsBar"></div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="overview">1. Veri Özeti & Temizlik</button>
+          <button class="tab-btn" data-tab="models">2. Model Karşılaştırması</button>
+          <button class="tab-btn" data-tab="predict">3. Canlı Tahmin Simülatörü</button>
+        </div>
+
+        <div class="tab-pane active" id="tab-overview">
+          <p id="dsGoal" style="margin-top:0;"></p>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:16px 0 10px;">
+            <span id="cleanStatus" style="font-size:13.5px; color:var(--muted);"></span>
+            <button id="cleanBtn" class="btn btn-primary" type="button" style="padding:8px 15px; font-size:13px;">Eksik Verileri Temizle</button>
+          </div>
+          <div class="bar-track" style="height:13px; margin-bottom:16px;">
+            <div id="cleanBar" class="bar-fill" style="width:94%;"></div>
+          </div>
+          <ul id="dsInsights" style="margin:0; padding-left:20px; color:var(--muted); font-size:14px;"></ul>
+        </div>
+
+        <div class="tab-pane" id="tab-models">
+          <p id="modelIntro" style="margin-top:0; color:var(--muted); font-size:14px;"></p>
+          <div id="modelBars"></div>
+        </div>
+
+        <div class="tab-pane" id="tab-predict">
+          <div class="sim-grid">
+            <div>
+              <p style="margin-top:0; color:var(--muted); font-size:13.5px;">Değerleri değiştirerek anlık tahmin ve iş aksiyonu önerisini görün:</p>
+              <div class="form-grid" id="simForm"></div>
+            </div>
+            <div class="result-box" id="simResult"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What is this -->
+    <section id="nedir">
+      <div class="sec-head">
+        <h2>Bu Proje Nedir?</h2>
+        <p>Turkcell Geleceği Yazanlar Veri Bilimi müfredatındaki tüm modülleri tek bir gerçek dünya projesinde birleştirir.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">AMAÇ</span>
+          <h3>Uçtan Uca CRISP-DM Deneyimi</h3>
+          <p>Ham bir CSV dosyasından başlayıp iş hedefi, veri temizliği, hipotez testleri, model eğitimi ve HTML raporlamaya kadar 6 aşamayı tek arayüzde sunar.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">KOLAY KULLANIM</span>
+          <h3>Tek Tıkla Hızlı Analiz</h3>
+          <p>Karmaşık kod satırları yerine "Tek Tıkla Hızlı Analiz" ve "Sonraki Adım" yönlendirmeleriyle hem yeni başlayanlar hem veri bilimciler için akıcı bir deneyim sağlar.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">GERÇEK VERİLER</span>
+          <h3>3 Farklı ML Görevi + Özel CSV</h3>
+          <p>Sınıflandırma (Telco Churn), Regresyon (California Housing) ve Kümeleme (Mall Customers) hazır gelir; kendi CSV dosyanı da yükleyebilirsin.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How we built it -->
+    <section id="nasil">
+      <div class="sec-head">
+        <h2>Nasıl Yaptık?</h2>
+        <p>Temiz, modüler ve test edilebilir bir Python masaüstü mimarisi kurduk.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">ADIM 1 • VERİ & TEMİZLİK</span>
+          <h3>Resilient CSV & Gizli Boşluk Tespiti</h3>
+          <p><code>src/datasets.py</code> ve <code>src/preprocessing.py</code> ile UTF-8/Latin-1 kodlama algılama, <code>TotalCharges</code> gibi metin görünümlü sayıları dönüştürme ve IQR aykırı değer temizliği yazdık.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">ADIM 2 • İSTATİSTİK</span>
+          <h3>SciPy Hipotez Test Motoru</h3>
+          <p><code>src/statistics_engine.py</code> ile Shapiro-Wilk, Welch t-Testi, Mann-Whitney U, One-Way ANOVA, Ki-Kare (Cramér's V) ve Pearson/Spearman analizlerini Türkçe yorumlarla entegre ettik.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">ADIM 3 • MAKİNE ÖĞRENMESİ</span>
+          <h3>Pipeline + 5-Fold CV + .joblib</h3>
+          <p><code>src/ml_engine.py</code> içinde veri sızıntısını önleyen <code>ColumnTransformer</code>, 5-Fold çapraz doğrulama, K-Means + PCA ve <code>.joblib</code> model kaydetme/yükleme desteği geliştirdik.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">ADIM 4 • ARAYÜZ & TEST</span>
+          <h3>PySide6, Göz Yormayan Temalar & 18 Test</h3>
+          <p><code>QThread</code> ile arayüzü dondurmayan eğitim, Gece Slate / Yumuşak Açık temalar, tek tıkla HTML5 rapor dışa aktarımı ve 18 otomatik birim testiyle doğruladık.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots Gallery -->
+    <section id="galeri">
+      <div class="sec-head">
+        <h2>Masaüstü Uygulama Ekran Görüntüleri</h2>
+        <p>Büyütmek için herhangi bir ekran görüntüsüne tıklayın.</p>
+      </div>
+      <div class="gallery" id="gallery">
+        <figure class="shot"><img src="screenshots/01_eda_dark.png" alt="Veri Keşfi EDA" loading="lazy"><figcaption>1. Veri Keşfi & Kalite Skoru (Gece Koyu Tema)</figcaption></figure>
+        <figure class="shot"><img src="screenshots/02_preprocessing.png" alt="Veri Ön İşleme" loading="lazy"><figcaption>2. Veri Ön İşleme Laboratuvarı (11 → 0)</figcaption></figure>
+        <figure class="shot"><img src="screenshots/03_statistics.png" alt="İstatistik ve Hipotez" loading="lazy"><figcaption>3. İstatistik & Hipotez Testleri (Welch t)</figcaption></figure>
+        <figure class="shot"><img src="screenshots/04_visualization.png" alt="Görselleştirme" loading="lazy"><figcaption>4. Veri Görselleştirme Stüdyosu</figcaption></figure>
+        <figure class="shot"><img src="screenshots/05_ml_classification.png" alt="ML Sınıflandırma" loading="lazy"><figcaption>5. Sınıflandırma + 5-Fold CV</figcaption></figure>
+        <figure class="shot"><img src="screenshots/06_ml_regression.png" alt="ML Regresyon" loading="lazy"><figcaption>6. Regresyon (California Housing)</figcaption></figure>
+        <figure class="shot"><img src="screenshots/07_ml_clustering.png" alt="ML Kümeleme" loading="lazy"><figcaption>7. Kümeleme (K-Means + PCA 2B)</figcaption></figure>
+        <figure class="shot"><img src="screenshots/08_prediction_light.png" alt="Canlı Tahmin" loading="lazy"><figcaption>8. Canlı Tahmin & Aksiyon (Yumuşak Açık Tema)</figcaption></figure>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox"><img id="lightboxImg" src="" alt="Önizleme"></div>
+
+  <footer>
+    <div class="container">
+      <strong>VeriLab Studio</strong> • Turkcell Geleceği Yazanlar Veri Bilimi Projesi • MIT Lisansı
+    </div>
+  </footer>
+
+  <script>
+    const DATASETS = {
+      telco: {
+        title: "Telco Müşteri Kaybı (Churn)",
+        sub: "Sınıflandırma • 7.043 müşteri • 21 sütun",
+        rows: "7.043", cols: "21", missingBefore: 11, qualityBefore: 97, bestScore: "0.848", bestLabel: "5-Fold CV (ROC-AUC)",
+        goal: "CRISP-DM İş Hedefi: Aboneliğini iptal etme riski yüksek müşterileri önceden tespit ederek proaktif elde tutma kampanyalarıyla kayıp oranını düşürmek.",
+        insights: [
+          "TotalCharges sütunundaki 11 gizli boşluk (' ') sayısala çevrilip medyanla doldurulur.",
+          "Aylık (Month-to-month) sözleşmeli ve düşük kıdemli müşterilerde iptal riski çok daha yüksektir.",
+          "En iyi model Logistic Regression (ROC-AUC: 0.842, 5-Fold CV: 0.848 ± 0.007)."
+        ],
+        models: [
+          { name: "Logistic Regression (En İyi)", score: 84.8, text: "ROC-AUC: 0.842 • Accuracy: %80.6 • CV: 0.848" },
+          { name: "Random Forest", score: 83.1, text: "ROC-AUC: 0.831 • Accuracy: %79.9 • CV: 0.829" },
+          { name: "Gradient Boosting", score: 83.1, text: "ROC-AUC: 0.831 • Accuracy: %78.7 • CV: 0.831" }
+        ]
+      },
+      housing: {
+        title: "California Konut Fiyatları",
+        sub: "Regresyon • 20.640 bölge • 10 sütun",
+        rows: "20.640", cols: "10", missingBefore: 207, qualityBefore: 95, bestScore: "0.802", bestLabel: "R² Başarı Skoru",
+        goal: "CRISP-DM İş Hedefi: Bölgesel gelir, oda sayısı, nüfus ve kıyıya yakınlık değişkenleriyle medyan konut değerini yüksek doğrulukla tahmin etmek.",
+        insights: [
+          "total_bedrooms sütununda 207 gerçek eksik (NaN) değer medyan ile doldurulur.",
+          "median_income ile konut fiyatı arasında güçlü pozitif korelasyon (r ≈ +0.69) vardır.",
+          "Random Forest ve Gradient Boosting doğrusal olmayan coğrafi etkileri başarıyla yakalar."
+        ],
+        models: [
+          { name: "Random Forest (En İyi)", score: 80.2, text: "R²: 0.802 • 5-Fold CV: 0.798" },
+          { name: "Gradient Boosting", score: 78.4, text: "R²: 0.784 • 5-Fold CV: 0.781" },
+          { name: "Linear Regression", score: 64.1, text: "R²: 0.641 • 5-Fold CV: 0.643" }
+        ]
+      },
+      mall: {
+        title: "AVM Müşteri Segmentasyonu",
+        sub: "Kümeleme • 200 müşteri • 5 sütun",
+        rows: "200", cols: "5", missingBefore: 0, qualityBefore: 100, bestScore: "0.428", bestLabel: "Silhouette (k = 6)",
+        goal: "CRISP-DM İş Hedefi: Etiketsiz müşteri verilerinden doğal gelir ve harcama segmentleri keşfederek hedefli sadakat kampanyaları tasarlamak.",
+        insights: [
+          "Eksik veri yoktur; ancak StandardScaler ölçekleme K-Means mesafe hesabı için kritiktir.",
+          "Otomatik Silhouette araması en iyi ayrışmayı k = 6 kümede bulur.",
+          "PCA 2B izdüşümü kümelerin görsel olarak doğrulanmasını kolaylaştırır."
+        ],
+        models: [
+          { name: "K-Means (k = 6, En İyi Silhouette)", score: 85, text: "Silhouette: 0.428 • Davies-Bouldin: 0.82" },
+          { name: "K-Means (k = 5)", score: 81, text: "Silhouette: 0.417 • Davies-Bouldin: 0.88" },
+          { name: "K-Means (k = 4)", score: 76, text: "Silhouette: 0.404 • Davies-Bouldin: 0.93" }
+        ]
+      }
+    };
+
+    let activeKey = "telco";
+    let cleaned = { telco: false, housing: false, mall: true };
+
+    // Theme toggle
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById("themeToggle");
+    function setTheme(t) {
+      htmlEl.setAttribute("data-theme", t);
+      themeBtn.textContent = t === "dark" ? "Yumuşak Açık Tema" : "Gece Koyu Tema";
+    }
+    themeBtn.addEventListener("click", () => {
+      setTheme(htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderDatasetBar() {
+      const bar = document.getElementById("dsBar");
+      bar.innerHTML = Object.entries(DATASETS).map(([k, d]) => `
+        <button class="ds-pill ${k === activeKey ? "active" : ""}" data-key="${k}" type="button">
+          <strong>${d.title}</strong>
+          <span>${d.sub}</span>
+        </button>
+      `).join("");
+      bar.querySelectorAll(".ds-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeKey = btn.dataset.key;
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      const d = DATASETS[activeKey];
+      const isClean = cleaned[activeKey];
+      const missNow = isClean ? 0 : d.missingBefore;
+      const qualNow = isClean ? 100 : d.qualityBefore;
+
+      renderDatasetBar();
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="lbl">Satır Sayısı</div><div class="val">${d.rows}</div><div class="note">Toplam gözlem</div></div>
+        <div class="kpi gold"><div class="lbl">Sütun Sayısı</div><div class="val">${d.cols}</div><div class="note">Değişken sayısı</div></div>
+        <div class="kpi warn"><div class="lbl">Eksik / Gizli Boşluk</div><div class="val">${missNow}</div><div class="note">${isClean ? "Temizlendi (OK)" : "Ön işleme bekliyor"}</div></div>
+        <div class="kpi ok"><div class="lbl">${d.bestLabel}</div><div class="val">${d.bestScore}</div><div class="note">Veri Kalitesi: ${qualNow}/100</div></div>
+      `;
+
+      document.getElementById("dsGoal").innerHTML = `<strong>${d.goal}</strong>`;
+      document.getElementById("cleanStatus").textContent = isClean
+        ? `Veri seti tamamen temiz! (Eksik hücre: ${d.missingBefore} → 0 • Veri Kalitesi: 100/100)`
+        : `Ham veride ${d.missingBefore} eksik/gizli boşluk tespit edildi. Tek tıkla temizleyin:`;
+      document.getElementById("cleanBar").style.width = qualNow + "%";
+      document.getElementById("cleanBtn").textContent = isClean ? "Temizlendi (Ham Veriye Dön)" : "Eksik Verileri Temizle";
+
+      document.getElementById("dsInsights").innerHTML = d.insights.map(x => `<li>${x}</li>`).join("");
+
+      document.getElementById("modelIntro").textContent = `${d.title} veri setinde 5-Fold Çapraz Doğrulama (CV) ile eğitilen modellerin performans karşılaştırması:`;
+      document.getElementById("modelBars").innerHTML = d.models.map(m => `
+        <div class="metric-row">
+          <div class="metric-hdr"><strong>${m.name}</strong><span style="color:var(--muted)">${m.text}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${m.score}%"></div></div>
+        </div>
+      `).join("");
+
+      renderSimulator();
+    }
+
+    document.getElementById("cleanBtn").addEventListener("click", () => {
+      if (DATASETS[activeKey].missingBefore === 0) return;
+      cleaned[activeKey] = !cleaned[activeKey];
+      renderAll();
+    });
+
+    function renderSimulator() {
+      const form = document.getElementById("simForm");
+      if (activeKey === "telco") {
+        form.innerHTML = `
+          <div class="field"><label>Sözleşme Türü</label><select id="s_contract"><option value="0.34">Aylık (Month-to-month)</option><option value="0.08">1 Yıllık</option><option value="-0.14">2 Yıllık</option></select></div>
+          <div class="field"><label>İnternet Hizmeti</label><select id="s_net"><option value="0.16">Fiber optic</option><option value="-0.04">DSL</option><option value="-0.12">Yok</option></select></div>
+          <div class="field"><label>Kıdem (Ay): <span id="v_tenure">12</span></label><input id="s_tenure" type="range" min="1" max="72" value="12"></div>
+          <div class="field"><label>Aylık Fatura ($): <span id="v_charge">80</span></label><input id="s_charge" type="range" min="20" max="120" value="80"></div>
+        `;
+        const calc = () => {
+          const c = parseFloat(document.getElementById("s_contract").value);
+          const n = parseFloat(document.getElementById("s_net").value);
+          const t = parseInt(document.getElementById("s_tenure").value, 10);
+          const ch = parseInt(document.getElementById("s_charge").value, 10);
+          document.getElementById("v_tenure").textContent = t;
+          document.getElementById("v_charge").textContent = ch;
+          let p = 0.30 + c + n + ((ch - 65) / 260) - (t / 130);
+          p = Math.max(0.04, Math.min(0.95, p));
+          const pct = Math.round(p * 100);
+          const cls = pct >= 60 ? ["Yüksek Kayıp Riski", "badge-danger", "Acil Elde Tutma: 12/24 aylık indirimli taahhüt ve güvenlik paketi teklif edilmelidir."]
+                    : pct >= 35 ? ["Orta Risk — İzleme", "badge-warn", "Önleyici Aksiyon: Yıllık sözleşmeye geçiş teşviki ve otomatik ödeme indirimi önerilir."]
+                    : ["Düşük Risk — Sadık", "badge-ok", "Sadakat & Upsell: Müşteri profili stabil; sadakat puanı veya üst paket önerilebilir."];
+          document.getElementById("simResult").innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <strong style="font-size:18px;">Tahmin: ${pct >= 50 ? "Churn (Yes)" : "Kalır (No)"}</strong>
+              <span class="badge ${cls[1]}">${cls[0]}</span>
+            </div>
+            <div style="font-size:13px; color:var(--muted); margin-bottom:8px;">Churn Olasılığı: <strong>%${pct}</strong></div>
+            <div class="bar-track" style="margin-bottom:12px;"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div style="font-size:13.5px;">${cls[2]}</div>
+          `;
+        };
+        form.querySelectorAll("select, input").forEach(el => el.addEventListener("input", calc));
+        calc();
+      } else if (activeKey === "housing") {
+        form.innerHTML = `
+          <div class="field"><label>Medyan Gelir (x10k$): <span id="v_inc">4.5</span></label><input id="s_inc" type="range" min="1" max="12" step="0.5" value="4.5"></div>
+          <div class="field"><label>Konut Yaşı: <span id="v_age">25</span></label><input id="s_age" type="range" min="2" max="52" value="25"></div>
+          <div class="field"><label>Kıyıya Yakınlık</label><select id="s_ocean"><option value="48000">Okyanusa Yakın (NEAR BAY)</option><option value="22000">&lt;1 Saat Okyanus</option><option value="-55000">İç Bölge (INLAND)</option></select></div>
+          <div class="field"><label>Ortalama Oda: <span id="v_rooms">5</span></label><input id="s_rooms" type="range" min="2" max="10" value="5"></div>
+        `;
+        const calc = () => {
+          const inc = parseFloat(document.getElementById("s_inc").value);
+          const age = parseInt(document.getElementById("s_age").value, 10);
+          const oc = parseInt(document.getElementById("s_ocean").value, 10);
+          const rm = parseInt(document.getElementById("s_rooms").value, 10);
+          document.getElementById("v_inc").textContent = inc.toFixed(1);
+          document.getElementById("v_age").textContent = age;
+          document.getElementById("v_rooms").textContent = rm;
+          const val = Math.max(55000, Math.min(500000, Math.round(45000 + inc * 37000 + oc + rm * 6500 + age * 450)));
+          const diff = Math.round(((val - 206855) / 206855) * 100);
+          document.getElementById("simResult").innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <strong style="font-size:22px;">$${val.toLocaleString("tr-TR")}</strong>
+              <span class="badge ${diff >= 15 ? "badge-ok" : diff <= -15 ? "badge-warn" : "badge-ok"}">${diff >= 0 ? "+" : ""}${diff}% Ortalama</span>
+            </div>
+            <p style="margin:0; font-size:13.5px; color:var(--muted);">Tahmini konut değeri California genel ortalamasına ($206.855) göre <strong>${diff >= 0 ? "üzerinde" : "altında"}</strong> konumlanıyor.</p>
+          `;
+        };
+        form.querySelectorAll("select, input").forEach(el => el.addEventListener("input", calc));
+        calc();
+      } else {
+        form.innerHTML = `
+          <div class="field"><label>Yaş: <span id="v_mage">32</span></label><input id="s_mage" type="range" min="18" max="70" value="32"></div>
+          <div class="field"><label>Yıllık Gelir (k$): <span id="v_minc">78</span></label><input id="s_minc" type="range" min="15" max="135" value="78"></div>
+          <div class="field"><label>Harcama Skoru (1-100): <span id="v_mspend">82</span></label><input id="s_mspend" type="range" min="1" max="100" value="82"></div>
+        `;
+        const calc = () => {
+          const age = parseInt(document.getElementById("s_mage").value, 10);
+          const inc = parseInt(document.getElementById("s_minc").value, 10);
+          const sp = parseInt(document.getElementById("s_mspend").value, 10);
+          document.getElementById("v_mage").textContent = age;
+          document.getElementById("v_minc").textContent = inc;
+          document.getElementById("v_mspend").textContent = sp;
+          let seg = ["Orta Segment Müşteri", "badge-ok", "Dengeli gelir ve harcama profili. Sezonluk kampanyalar ve puan programları etkilidir."];
+          if (inc >= 70 && sp >= 60) seg = ["Küme 1 — VIP Yüksek Değer", "badge-ok", "Yüksek gelir ve yüksek harcama! Özel VIP kulüp, erken erişim ve kişiselleştirilmiş ayrıcalıklar önerilir."];
+          else if (inc >= 70 && sp < 40) seg = ["Küme 2 — Tutumlu Yüksek Gelir", "badge-warn", "Satın alma gücü yüksek ama harcama düşük. Kalite vurgulu hedefli tekliflerle dönüşüm artırılabilir."];
+          else if (inc < 45 && sp >= 60) seg = ["Küme 3 — Aktif Genç Harcayıcı", "badge-ok", "Bütçesine göre yüksek harcama eğilimi. İndirim kuponları ve taksit/abonelik fırsatları güçlü sonuç verir."];
+          else if (inc < 45 && sp < 40) seg = ["Küme 4 — Fiyat Odaklı", "badge-warn", "Ekonomik paketler ve temel ihtiyaç kampanyaları ile elde tutulmalıdır."];
+          document.getElementById("simResult").innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <strong style="font-size:17px;">${seg[0]}</strong>
+              <span class="badge ${seg[1]}">K-Means</span>
+            </div>
+            <p style="margin:0; font-size:13.5px; color:var(--muted);">${seg[2]}</p>
+          `;
+        };
+        form.querySelectorAll("input").forEach(el => el.addEventListener("input", calc));
+        calc();
+      }
+    }
+
+    // Gallery lightbox
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightboxImg");
+    document.querySelectorAll(".shot img").forEach(img => {
+      img.addEventListener("click", () => {
+        lbImg.src = img.src;
+        lb.classList.add("open");
+      });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+
+    renderAll();
+  </script>
+</body>
+</html>

@@ -23,6 +23,11 @@ class DatasetSpec:
     description: str
     source_name: str
     source_url: str
+    domain: str = "Genel Veri Bilimi"
+    business_goal: str = ""
+    key_insights: tuple[str, ...] = ()
+    recommended_workflow: str = ""
+    curriculum_tags: tuple[str, ...] = ()
 
     @property
     def path(self) -> Path:
@@ -66,6 +71,21 @@ BUILTIN_DATASETS: list[DatasetSpec] = [
         ),
         source_name="IBM Sample Data — Telco Customer Churn",
         source_url="https://raw.githubusercontent.com/IBM/telco-customer-churn-on-icp4d/master/data/Telco-Customer-Churn.csv",
+        domain="Telekomünikasyon • CRM",
+        business_goal=(
+            "Aboneliğini iptal etme riski yüksek müşterileri önceden tespit ederek proaktif "
+            "elde tutma (retention) kampanyalarıyla müşteri kayıp oranını düşürmek."
+        ),
+        key_insights=(
+            "TotalCharges sütununda 11 kayıt boşluk (' ') karakteri nedeniyle metin olarak saklanır; ön işlemede sayısala çevrilip medyanla doldurulmalıdır.",
+            "Aylık (Month-to-month) sözleşmeli ve düşük kıdemli (tenure) müşterilerde Churn riski belirgin biçimde yüksektir.",
+            "Sınıf dağılımı dengesizdir (~%26.5 Yes / ~%73.5 No); bu yüzden yalnızca Accuracy değil F1 ve ROC-AUC metrikleri birlikte değerlendirilmelidir.",
+        ),
+        recommended_workflow=(
+            "Ön İşleme (TotalCharges dönüştür + Medyan doldur) → İstatistik (MonthlyCharges vs Churn Welch t-testi) → "
+            "ML (5-Fold CV Sınıflandırma) → Canlı Tahmin ile risk aksiyonu."
+        ),
+        curriculum_tags=("Veri Ön İşleme", "İstatistik 201", "Sınıflandırma", "ROC-AUC & CV"),
     ),
     DatasetSpec(
         key="california_housing",
@@ -92,6 +112,21 @@ BUILTIN_DATASETS: list[DatasetSpec] = [
         ),
         source_name="California Housing (Pace & Barry / Géron)",
         source_url="https://raw.githubusercontent.com/ageron/handson-ml2/master/datasets/housing/housing.csv",
+        domain="Gayrimenkul • Değerleme",
+        business_goal=(
+            "Bölgesel demografik ve coğrafi göstergelerden yola çıkarak konut medyan "
+            "değerini yüksek doğrulukla (düşük RMSE, yüksek R²) tahmin etmek."
+        ),
+        key_insights=(
+            "total_bedrooms sütununda 207 gerçek eksik (NaN) değer bulunur; medyan ile doldurma dağılımı bozmadan temizlik sağlar.",
+            "median_income (medyan gelir) ile median_house_value arasında güçlü pozitif korelasyon (r ≈ 0.69) vardır.",
+            "Ağaç tabanlı topluluk modelleri (Random Forest / Gradient Boosting) doğrusal olmayan coğrafi etkileri doğrusal regresyondan çok daha iyi yakalar.",
+        ),
+        recommended_workflow=(
+            "Ön İşleme (207 eksik değer + IQR kontrolü) → İstatistik (median_income Korelasyon & ANOVA) → "
+            "ML (Regresyon + Artık Analizi) → Canlı Değerleme."
+        ),
+        curriculum_tags=("Pandas & NumPy", "Aykırı Değer (IQR)", "Regresyon", "R² & RMSE"),
     ),
     DatasetSpec(
         key="mall_customers",
@@ -112,6 +147,21 @@ BUILTIN_DATASETS: list[DatasetSpec] = [
         ),
         source_name="Mall Customers Segmentation Dataset",
         source_url="https://raw.githubusercontent.com/SteffiPeTaffy/machineLearningAZ/master/Machine%20Learning%20A-Z%20Template%20Folder/Part%204%20-%20Clustering/Section%2025%20-%20Hierarchical%20Clustering/Mall_Customers.csv",
+        domain="Perakende • Pazarlama",
+        business_goal=(
+            "Etiketsiz müşteri verilerinden doğal harcama ve gelir segmentleri keşfederek "
+            "kişiselleştirilmiş kampanya ve sadakat programları tasarlamak."
+        ),
+        key_insights=(
+            "Veri setinde eksik değer yoktur; ancak Age, Annual Income ve Spending Score farklı ölçeklerde olduğu için StandardScaler kritiktir.",
+            "K-Means + Silhouette optimizasyonu ile yüksek gelirli-yüksek harcamalı VIP müşteriler ve tutumlu segmentler net biçimde ayrışır.",
+            "PCA 2B izdüşümü çok boyutlu kümelerin görsel olarak doğrulanmasını ve yönetime sunulmasını kolaylaştırır.",
+        ),
+        recommended_workflow=(
+            "EDA (Ölçek farklarını incele) → Görselleştirme (Scatter: Gelir vs Harcama) → "
+            "ML (K-Means Otomatik Silhouette + PCA 2B) → Segment Atama."
+        ),
+        curriculum_tags=("Denetimsiz Öğrenme", "K-Means", "PCA 2B", "Silhouette Skoru"),
     ),
 ]
 
