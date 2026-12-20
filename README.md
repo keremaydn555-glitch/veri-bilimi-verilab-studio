@@ -2,6 +2,8 @@
 
 > **Turkcell Geleceği Yazanlar** Veri Bilimi müfredatı kapsamında geliştirilen; veri keşfi, temizleme, istatistiksel hipotez testleri, görselleştirme, 5-Fold çapraz doğrulamalı makine öğrenmesi ve canlı tahmin adımlarını tek çatı altında birleştiren açık kaynak **masaüstü uygulaması + etkileşimli web demosu**.
 
+**Canlı Etkileşimli Web Demosu:** https://keremaydn555-glitch.github.io/veri-bilimi-verilab-studio/
+
 ---
 
 ## Bu Proje Nedir?
